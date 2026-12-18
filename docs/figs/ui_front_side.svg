@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="318" viewBox="0 0 560 318" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#555"/></marker></defs>
+<text x="150" y="18" font-size="11.5" text-anchor="middle" fill="#1d1d1f" font-weight="600">front: what you see</text>
+<text x="445" y="18" font-size="11.5" text-anchor="middle" fill="#1d1d1f" font-weight="600">side: the same screen seen from the right</text>
+<rect x="10" y="30" width="280" height="240" fill="#d9dee5" fill-opacity="1" stroke="#fff" stroke-width="1"/>
+<rect x="35" y="50" width="230" height="200" fill="#a9bfdf" fill-opacity="1" stroke="#fff" stroke-width="1"/>
+<rect x="35" y="50" width="230" height="22" fill="#6f95cf" fill-opacity="1" stroke="#fff" stroke-width="1"/>
+<text x="150" y="65" font-size="11" text-anchor="middle" fill="#fff" font-weight="600">Notes</text>
+<rect x="50" y="84" width="200" height="38" fill="#6f95cf" fill-opacity="0.55" stroke="#fff" stroke-width="1"/>
+<rect x="56" y="89" width="188" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="56" y="96" width="188" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="56" y="103" width="188" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="56" y="110" width="174" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="50" y="132" width="95" height="76" fill="#cfe3f3"/>
+<path d="M50 208 L50 179.12 Q 78.5 160.88 107.0 182.16 T 145 176.07999999999998 L145 208 Z" fill="#7fa36a"/>
+<circle cx="108.9" cy="163.92" r="6.8" fill="#33475b"/>
+<rect x="102.2" y="171.5" width="13.3" height="36.5" rx="3" fill="#33475b"/>
+<rect x="155" y="132" width="95" height="76" fill="#6f95cf" fill-opacity="0.55" stroke="#fff" stroke-width="1"/>
+<rect x="161" y="137" width="83" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="161" y="144" width="83" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="161" y="151" width="83" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="161" y="158" width="83" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="161" y="165" width="83" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="161" y="172" width="83" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="161" y="179" width="83" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="161" y="186" width="83" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="161" y="193" width="83" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="161" y="200" width="69" height="2.6" fill="#3a3a3a" fill-opacity="0.55"/>
+<rect x="175" y="218" width="75" height="22" fill="#e9a03b" fill-opacity="1" stroke="#fff" stroke-width="1"/>
+<text x="205" y="233" font-size="10.5" text-anchor="middle" fill="#fff" font-weight="600">Save</text>
+<polygon points="228.0,226.0 228.0,241.0 232.0,237.0 235.0,244.0 237.5,243.0 234.5,236.5 239.5,236.5" fill="#e0502f" stroke="#fff" stroke-width="0.8"/>
+<line x1="345" y1="26" x2="345" y2="274" stroke="#999" stroke-dasharray="3 3"/>
+<text x="345" y="286" font-size="9.5" text-anchor="middle" fill="#555" font-weight="normal">screen</text>
+<rect x="342.5" y="30" width="5" height="240" fill="#d9dee5"/>
+<rect x="368.5" y="50" width="5" height="200" fill="#a9bfdf"/>
+<rect x="394.5" y="50" width="5" height="22" fill="#6f95cf"/>
+<rect x="394.5" y="84" width="5" height="38" fill="#6f95cf"/>
+<polyline points="397,132 397.0,132.0 397.0,133.9 397.0,135.8 397.0,137.7 397.0,139.6 397.0,141.5 397.0,143.4 397.0,145.3 397.0,147.2 397.0,149.1 397.0,151.0 397.0,152.9 397.0,154.8 417.0,156.7 417.9,158.6 418.7,160.5 419.6,162.4 420.4,164.3 421.1,166.2 421.8,168.1 422.4,170.0 422.9,171.9 423.4,173.8 423.7,175.7 424.0,177.6 424.1,179.5 424.2,181.4 424.1,183.3 424.0,185.2 423.7,187.1 423.4,189.0 422.9,190.9 422.4,192.8 421.8,194.7 421.1,196.6 420.4,198.5 419.6,200.4 418.7,202.3 417.9,204.2 417.0,206.1 408.9,208.0 397,208" fill="#7fa36a" fill-opacity="0.5" stroke="#7fa36a" stroke-width="2"/>
+<rect x="394.5" y="132" width="5" height="76" fill="#6f95cf"/>
+<rect x="433.5" y="218" width="5" height="22" fill="#e9a03b"/>
+<polygon points="464.2,226.0 464.2,241.0 468.2,237.0 471.2,244.0 473.7,243.0 470.7,236.5 475.7,236.5" fill="#e0502f" stroke="#fff" stroke-width="0.8"/>
+<ellipse cx="540" cy="150" rx="10" ry="6" fill="none" stroke="#1d1d1f" stroke-width="1.5"/><circle cx="536" cy="150" r="2.6" fill="#1d1d1f"/>
+<line x1="369" y1="285" x2="465" y2="285" stroke="#555" marker-end="url(#ar)"/>
+<text x="473" y="289" font-size="9.5" text-anchor="start" fill="#555" font-weight="normal">toward you</text>
+<rect x="10" y="300" width="11" height="11" fill="#d9dee5"/>
+<text x="25" y="309.5" font-size="9.8" text-anchor="start" fill="#1d1d1f" font-weight="normal">desktop</text>
+<rect x="71.19999999999999" y="300" width="11" height="11" fill="#a9bfdf"/>
+<text x="86.19999999999999" y="309.5" font-size="9.8" text-anchor="start" fill="#1d1d1f" font-weight="normal">window</text>
+<rect x="126.79999999999998" y="300" width="11" height="11" fill="#6f95cf"/>
+<text x="141.79999999999998" y="309.5" font-size="9.8" text-anchor="start" fill="#1d1d1f" font-weight="normal">parts of the page</text>
+<rect x="243.99999999999997" y="300" width="11" height="11" fill="#7fa36a"/>
+<text x="259.0" y="309.5" font-size="9.8" text-anchor="start" fill="#1d1d1f" font-weight="normal">photo (AI depth)</text>
+<rect x="355.59999999999997" y="300" width="11" height="11" fill="#e9a03b"/>
+<text x="370.59999999999997" y="309.5" font-size="9.8" text-anchor="start" fill="#1d1d1f" font-weight="normal">under the mouse</text>
+<rect x="461.59999999999997" y="300" width="11" height="11" fill="#e0502f"/>
+<text x="476.59999999999997" y="309.5" font-size="9.8" text-anchor="start" fill="#1d1d1f" font-weight="normal">pointer</text>
+</svg>

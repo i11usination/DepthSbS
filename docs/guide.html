@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>DepthSbS: the guide</title>
+<link rel="stylesheet" href="guide.css"></head><body>
+
+<h1>DepthSbS</h1>
+<p class="sub">Depth vision training while you use your PC: what it does, why, and what to expect.</p>
+
+<div class="point">DepthSbS turns your whole screen into a 3D picture. You keep using the PC as usual (reading,
+browsing, watching videos) while looking at it in 3D. Every window, block of text, button, photo and video sits
+at its own depth, and that depth keeps changing in size and place. Hours of normal PC use become hours of practice
+for the part of your brain that sees depth, much of it right at the edge of what you can see.</div>
+
+<p>The example pictures in this guide are real side-by-side pairs. Free-view them the way you will view the screen
+(section 2), on screen or on paper, and the depth appears.</p>
+
+<h2>1. The idea</h2>
+<div class="point">Your two eyes see the world from two points 6 to 7 cm apart, so each eye's picture is slightly
+different. Your brain turns those small sideways differences into depth. The smallest difference it can still
+notice is your depth-vision limit, and practice near that limit makes it smaller.</div>
+
+<h3>Depth from two pictures</h3>
+<div class="fig"><svg class="wide" width="560" height="185" viewBox="0 0 560 185">
+ <rect x="20" y="20" width="230" height="110" fill="none" stroke="#1d1d1f" stroke-width="2"/>
+ <rect x="310" y="20" width="230" height="110" fill="none" stroke="#1d1d1f" stroke-width="2"/>
+ <rect x="66" y="45" width="120" height="60" fill="#dde8ff" stroke="#1d1d1f"/>
+ <rect x="349" y="45" width="120" height="60" fill="#dde8ff" stroke="#1d1d1f"/>
+ <text x="135" y="14" text-anchor="middle" font-size="12">left half: seen by the left eye</text>
+ <text x="425" y="14" text-anchor="middle" font-size="12">right half: seen by the right eye</text>
+ <text x="126" y="80" text-anchor="middle" font-size="11">window</text><text x="409" y="80" text-anchor="middle" font-size="11">window</text>
+ <line x1="186" y1="112" x2="186" y2="138" stroke="#e0502f" stroke-width="1.5"/><line x1="476" y1="112" x2="476" y2="138" stroke="#e0502f" stroke-width="1.5"/>
+ <line x1="469" y1="112" x2="469" y2="138" stroke="#1d1d1f" stroke-width="1" stroke-dasharray="2 2"/>
+ <text x="280" y="158" text-anchor="middle" font-size="11.5" fill="#e0502f">the window sits a little further right in the left half than in the right half</text>
+ <text x="280" y="177" text-anchor="middle" font-size="11.5">merged into one picture, that difference is seen as the window floating in front of the desktop</text>
+</svg></div>
+<p>This sideways difference is called <b>disparity</b>. It is the one depth cue that needs two eyes, and it is the
+most precise one: shading, size and perspective tell you roughly what is in front, disparity tells you exactly how
+far. Showing each eye its own flat picture is enough to create real-looking depth; that is how every stereoscope and
+3D film works. DepthSbS draws the left eye's picture on the left half of the screen and the right eye's on the right
+half, and your eyes do the separating.</p>
+
+<h3>How small is small: arc seconds</h3>
+<p>Disparity is measured as an angle. One degree is split into 60 arc minutes, and one arc minute into 60 arc seconds
+(written 20"). A difference of 20 arc seconds is what most young adults can just see. At reading distance (60 cm) that
+is a depth step of about half a millimetre; at 5 metres, about 4 cm; at 50 metres, about 4 metres. Most adults land
+between 20" and 40" on clinic tests; professional baseball players test at 23" to 37"; the best measured eyes reach
+about 2". On a 15.6-inch laptop screen viewed from 60 cm, moving something by one screen pixel between the two halves
+is about 62". DepthSbS draws steps much smaller than a pixel by sharing light between neighbouring pixels, so it can
+show depth steps of 12" and below.</p>
+
+<h3>Why practice works: learning at the edge</h3>
+<p>Seeing fine depth is a skill of the brain more than of the eyes. When you practise a task that is just hard enough
+(differences right around what you can barely see), the brain gets better at it. The cells that match up the two eyes'
+pictures respond more cleanly, the brain learns which of them to listen to, and it learns what to look for. This is
+called perceptual learning. It is strongest near your limit; depth that is easy to see keeps the system working but
+teaches less.</p>
+<p><b>Why finer and finer depth lowers your limit.</b> The brain only sharpens what it has to strain for. A step you see
+easily is already handled by the precision you have, so nothing needs to improve. A step right at your edge, seen one
+moment and missed the next, makes the brain work out which signals tell it apart, and it gets better at using them. Once
+those steps are easy, smaller ones become the new edge, and the same thing happens again. That is why DepthSbS keeps a
+large share of its depth changes tiny, near the limit of most eyes: there is always something just hard enough to
+see. The AudioSbS audio tool works the same way for hearing: as you get better at picking the song out of the noise, the
+difference between your two ears is made smaller, so the task stays just within reach.</p>
+<p>The numbers from research: in studies of people with normal eyes, between about 2 and 40 hours of depth training
+made depth vision about <b>a third finer</b> (30 to 33%) when tested on depth tests they had never practised. Very
+different kinds of training ended up there:</p>
+<table>
+<tr><th>Training</th><th>People</th><th>Before</th><th>After</th><th>Time</th></tr>
+<tr><td>Stretching how far the two eyes' images can be pulled apart and still merge (Sheffield)</td><td>8</td><td>8.0"</td><td>5.5"</td><td>10 minutes twice a day for a week</td></tr>
+<tr><td>3D action games (2D versions of the same games did nothing)</td><td>21</td><td>33"</td><td>22"</td><td>40 hours</td></tr>
+<tr><td>Depth games in virtual reality</td><td>10</td><td>29.5"</td><td>20.1"</td><td>20 to 50 hours</td></tr>
+<tr><td>Fine depth steps, tested on a new pattern</td><td>10</td><td>19.1"</td><td>8.5"</td><td>about 10 hours</td></tr>
+</table>
+<p>On the exact task people practised, gains were bigger still (64 to 80%), partly from learning the task itself.
+DepthSbS uses both main kinds of training: large depth that stretches how far your eyes can merge the two pictures
+(like the Sheffield study), and tiny depth near the limit (like the fine-step studies), mixed into everything you look
+at all day.</p>
+
+<h2>2. Seeing the screen in 3D</h2>
+<div class="point">You look "through" the screen, as if at something far behind it, so the left eye rests on the left
+half and the right eye on the right half. The two halves then merge into one picture in the middle, and it is in 3D.
+This is called parallel viewing.</div>
+<div class="fig"><svg width="300" height="200" viewBox="0 0 250 210">
+  <rect x="20" y="30" width="90" height="12" fill="#1d1d1f"/><rect x="140" y="30" width="90" height="12" fill="#1d1d1f"/>
+  <text x="65" y="22" text-anchor="middle" font-size="10">left half</text><text x="185" y="22" text-anchor="middle" font-size="10">right half</text>
+  <circle cx="95" cy="180" r="12" fill="none" stroke="#1d1d1f" stroke-width="2"/><circle cx="155" cy="180" r="12" fill="none" stroke="#1d1d1f" stroke-width="2"/>
+  <line x1="95" y1="168" x2="65" y2="44" stroke="#3b6fd8" stroke-width="2"/><line x1="155" y1="168" x2="185" y2="44" stroke="#3b6fd8" stroke-width="2"/>
+  <text x="125" y="207" text-anchor="middle" font-size="10">each eye on its own half</text>
+</svg></div>
+<p><b>Learning it.</b> The DepthSbS window starts with a lesson, <b>Learn parallel viewing</b>. It shows two pictures of
+random dots side by side. Relax your eyes as if looking far behind the screen until you see three blurry pictures, keep
+looking at the middle one and give it a few seconds: it turns sharp, and a shape floats out of the dots. Each picture
+alone is only dots, so naming the shape proves the merge worked. Two right answers in a row move you up a level, and over
+six levels the pictures move apart until they are as far apart as the two halves of your screen. Try it here:</p>
+<div class="fig"><img src="figs/rds.svg" style="width:62%"><div class="cap">Free-view these two: a square floats in front
+of the dots. Neither picture alone shows any square.</div></div>
+<p><b>What your eyes are doing.</b> On a laptop the two halves are further apart than your eyes, so the matching points
+in the two halves are about 17 cm apart while your eyes are 6 to 7 cm apart. To line up, each eye turns about 5 degrees
+outward, past straight ahead, while still focusing on the screen at 60 cm. Normally your eyes always aim and focus at the
+same distance; here they do two different things. That split is the effort you feel at first, and it gets easier
+within days as the "lock" becomes automatic. Holding a picture merged under that strain is itself part of the training:
+it stretches how far your eyes can be pulled apart and still merge, the skill the Sheffield study trained.</p>
+
+<h2>3. What gets depth</h2>
+<div class="point">Everything on screen gets a depth from what it is: windows stack in layers, the parts of a page sit
+in levels, what you point at lifts toward you, and photos and videos get real depth from an AI. These are the steps your
+brain measures all day.</div>
+<div class="fig"><img src="figs/ui_front_side.svg" style="width:100%"><div class="cap">A plain window, from the front
+and from the side. The side view shows how far in front of the screen each part appears: the window one layer up, its title,
+text and picture one level further, the button under the mouse lifted more, the pointer in front of everything. The photo
+gets its own rounded depth from the AI: the sky stays back, the person comes forward. Depth is drawn much larger here than
+on screen.</div></div>
+<table>
+<tr><th style="width:24%">What</th><th>Depth</th><th style="width:14%">Size</th></tr>
+<tr><td>Windows</td><td>Each window sits one layer in front of the one under it.</td><td>62"</td></tr>
+<tr><td>Parts of a page or app</td><td>The app reads how a window is built (window, panel, group, button, paragraph). Each level
+inside another sits one step nearer, up to 6 levels; around the mouse, web pages get up to 6 more levels of their real
+structure, and while you hold still that reading carries on to more parts. PDF readers and other windows that show a
+page as one flat picture: paragraphs, headings, tinted boxes and pictures are read from the screen and get levels the
+same way, with the page at the height of a web page.</td><td>31" per level</td></tr>
+<tr><td>Under the mouse</td><td>The part your mouse is over lifts toward you; the box you type in lifts too.</td><td>46" / 31"</td></tr>
+<tr><td>Mouse pointer</td><td>Drawn just in front of whatever it is over, so it is easy to merge on.</td><td>37"</td></tr>
+<tr><td>Photos and video</td><td>An AI (Depth Anything V2) works out the depth of the scene, up to 8 times a second.</td><td>range of 6'</td></tr>
+</table>
+<p class="cap">Sizes at depth x1 on a 15.6-inch screen viewed from 60 cm. Each training mode multiplies them (section 5).</p>
+<p><b>Why these sources.</b> Windows and page parts give clean, flat layers with sharp edges: the kind of step depth tests
+use. Text is small and dense, so the moment the merge slips it doubles, and you notice at once; reading becomes a constant
+fine-merging exercise. The mouse lift is the only depth you cause yourself, which ties depth to action. Photos and video
+add what flat layers can't: smooth, rounded depth and motion in depth, like the real world.</p>
+<p><b>What follows you.</b> When you move the mouse, the page layers around it and the lifts ease to their new depth in
+half a second instead of jumping. While you scroll, the layers move with the page. When depth changes, text keeps the same
+sharpness rather than flashing crisper or softer. And a lifted or drifting box never covers only part of a photo or
+video, so pictures are never cut by a raised strip. These keep the 3D calm enough to use all day.</p>
+<p><b>The typing lens.</b> While you type, the line you are typing in is shown at full width just above where you type,
+in both halves, so it is easy to read. It fades away 1.5 seconds after your last key. You stay in 3D while typing.</p>
+
+<h2>4. Distance from the screen</h2>
+<div class="point">How far you sit sets how fine the depth is. Every depth size in DepthSbS is designed for a viewing
+distance of about 60 cm. Sit further back and every step becomes finer, so it takes more work to notice: that trains
+precision harder. Sit closer and every step becomes larger, which is easier.</div>
+<p><b>Why.</b> Depth is seen as an angle, not as a size on the screen. The same one-pixel difference between the two
+halves is a smaller angle from further away: twice the distance, half the angle. So moving back has the same effect as
+turning the depth down, and moving closer the same as turning it up.</p>
+<table>
+<tr><th>Distance</th><th>One screen pixel of depth</th><th>Same as depth (Difficulty tab)</th><th>Eye turn for parallel viewing</th></tr>
+<tr><td>45 cm</td><td>83"</td><td>x1.33 (easier)</td><td>about 7 degrees outward</td></tr>
+<tr><td>60 cm</td><td>62"</td><td>x1 (as designed)</td><td>about 5 degrees</td></tr>
+<tr><td>90 cm</td><td>41"</td><td>x0.67 (finer)</td><td>about 3 degrees</td></tr>
+<tr><td>120 cm</td><td>31"</td><td>x0.5 (finer still)</td><td>about 2.5 degrees</td></tr>
+</table>
+<p class="cap">On a 15.6-inch laptop screen. The last column: how far each eye turns past straight ahead to merge the
+two halves (section 2).</p>
+<p><b>Moving or changing the settings: the same thing.</b> Moving back and turning the depth down in the Difficulty tab
+both make the steps finer; moving closer and turning it up both make them larger. Which one you use is only a matter of
+what is practical. Moving back a little is the simplest way to make a session harder. When it isn't practical, for
+example it would mean sitting far across the room or right up against the screen, change the depth values instead.</p>
+<p><b>One difference.</b> Distance also changes how far the eyes turn to merge the two halves (last column above):
+further back, the halves are closer together in your view and merging takes less effort. The depth settings don't
+change that, so they are the way to make depth finer without making merging easier.</p>
+<p><b>Sit at a steady distance.</b> A change from 50 to 80 cm changes the difficulty more than switching training modes
+does, so keep roughly the same distance from day to day, or progress from one day to the next is hard to compare.</p>
+<p><b>The Viewing distance setting</b> (Display tab) tells DepthSbS where you sit. It is used for the arc-second
+readouts, and it keeps the slow drifts, quick, picture, word and spread shifts and the stereo dots at their designed angle. Leave
+it at 60 cm when you move back to train finer: setting your new distance there makes those parts larger on screen to
+make up for the distance, and takes away part of the effect.</p>
+
+<h2>5. The training cycle</h2>
+<div class="point">The depth changes over the day in four modes of 20 minutes each: HEAVY, SPARSE, AI EVERYWHERE, FINE,
+and around again. Each mode trains a different part of depth vision. You don't need to do anything: just keep using
+the PC.</div>
+<div class="fig"><svg class="wide" width="560" height="70" viewBox="0 0 560 70"><g font-size="11">
+ <rect x="10" y="15" width="125" height="30" fill="#e0502f"/><text x="72" y="34" text-anchor="middle" fill="#fff">HEAVY x3</text>
+ <rect x="140" y="15" width="125" height="30" fill="#e9a03b"/><text x="202" y="34" text-anchor="middle" fill="#fff">SPARSE x1.5</text>
+ <rect x="270" y="15" width="125" height="30" fill="#3b6fd8"/><text x="332" y="34" text-anchor="middle" fill="#fff">AI EVERYWHERE x1.5</text>
+ <rect x="400" y="15" width="125" height="30" fill="#33475b"/><text x="462" y="34" text-anchor="middle" fill="#fff">FINE x0.4</text>
+ <text x="540" y="34">...</text><text x="280" y="62" text-anchor="middle" fill="#555">20 active minutes each; depth glides to the new size over a minute</text></g></svg></div>
+<div class="fig"><img src="figs/ui_modes.svg" style="width:100%"><div class="cap">The same window from the side in each
+mode. HEAVY spreads the layers far apart; SPARSE gives the photo depth only at its outlines; AI EVERYWHERE rounds
+everything, text and windows too; FINE packs the layers close together.</div></div>
+<p><b>Only active minutes count.</b> A mode's 20 minutes count only while you use the mouse or keyboard, or while a
+video is playing. Step away and the clock waits. Restart the app and it carries on where it was.</p>
+<p><b>Changes are smooth.</b> At each change the mode's name shows briefly on screen, and the depth glides to the new
+size over a minute, so your eyes follow it without the 3D breaking.</p>
+<p><b>Why blocks of 20 minutes.</b> Learning works better when the same kind of task comes in steady stretches than
+when kinds are mixed moment to moment; mixing can stop learning altogether. Twenty minutes is long enough to settle into
+a mode and short enough to fit every mode several times a day. Big depth and tiny depth train partly separate abilities,
+so the cycle moves between them: big depth to stretch the range, small depth to sharpen precision.</p>
+
+<h3>HEAVY: depth x3</h3>
+<div class="fig"><img src="figs/sbs_heavy.svg" style="width:72%"></div>
+<div class="point">Everything is three times deeper. Holding a merged picture across big depth jumps stretches how far
+your eyes can be pulled apart and still keep one picture: the merging range.</div>
+<p><b>What you see:</b> obvious, strong depth. Windows sit far apart, page parts stand out like stacked cards, photos
+look deep. Depth inside a photo reaches 18 arc minutes, close to the edge of what two eyes can still merge.</p>
+<p><b>What it trains:</b> the merging range (how far apart the two eyes' images can be and still fuse into one) and
+how freely the eyes adjust their aim. This is what the Sheffield study trained, and its depth test improved even though
+depth itself was never practised.</p>
+<p><b>Why x3:</b> it brings depth close to the merging limit without passing it. Past the limit you see double, which
+teaches nothing; just inside it, holding the merge takes work. That work is the training, so HEAVY is the mode that feels
+most effortful at first.</p>
+<p><b>Over time:</b> the effort fades as the range grows, and HEAVY just looks vivid.</p>
+
+<h3>SPARSE: depth x1.5, edges only</h3>
+<div class="fig"><img src="figs/sbs_sparse.svg" style="width:72%"></div>
+<div class="point">Inside photos and videos, only the edges and outlines carry depth; the flat areas between them
+carry none. Your brain has to fill each surface in from its edges.</div>
+<p><b>What you see:</b> at first a "cardboard cut-out" look in pictures: outlines at their depth, surfaces flat. As you
+watch, the surfaces start to look whole. Text and windows keep normal x1.5 depth.</p>
+<p><b>What it trains:</b> filling in. In the real world, plain surfaces (a blank wall, the sky, skin) have no texture
+for the two eyes to compare; the brain paints them at the depth of their borders. SPARSE gives it less to work with, so
+that filling-in works harder.</p>
+<p><b>Over time:</b> the rough look fades sooner in each session, and surfaces look whole from the start.</p>
+
+<h3>AI EVERYWHERE: depth x1.5, rounded</h3>
+<div class="fig"><img src="figs/sbs_clay.svg" style="width:72%"></div>
+<div class="point">The depth AI shapes the whole screen, text and windows too, like relief carved in clay. Flat things
+get rounded, uneven depth.</div>
+<p><b>What you see:</b> windows and pages bulge and dip softly; text can look bent. The effect fades in over a few
+seconds when the mode starts.</p>
+<p><b>What it trains:</b> reading smooth depth gradients, and weighing two-eye depth against other cues. A page "knows"
+it is flat (its perspective and shading say so), while the two eyes say it is curved. Learning to trust the two-eye signal
+is what separated the people who improved most in a virtual-reality depth study. The closest research match is the 3D
+games study: living inside a 3D scene for hours made depth finer (33" to 22").</p>
+<p><b>Over time:</b> the bent look stops feeling strange, and rounded depth reads as shape.</p>
+
+<h3>FINE: depth x0.4</h3>
+<div class="fig"><img src="figs/sbs_fine.svg" style="width:72%"></div>
+<div class="point">Tiny depth steps, below what most people can see at first. This is precision work: noticing steps
+that are barely there. It is the mode that shows your progress most directly.</div>
+<p><b>What you see:</b> one page level is about 12 arc seconds, the pointer lift about 15", a window layer about 25".
+At first some steps are invisible and the page looks nearly flat. In the picture above the smallest steps may not show
+at all; that is the point.</p>
+<p><b>What it trains:</b> your depth limit itself. Most adults' limit is 20" to 40", so 12" is a half to a third of it;
+people trained on fine steps in studies ended below 12".</p>
+<p><b>Over time:</b> you see more layers on the same page. That is the clearest sign of progress, and it shows here
+first. FINE comes last in the cycle, when your eyes are warmed up.</p>
+
+<h2>6. Depth that keeps moving</h2>
+<div class="point">Fixed depth gets tuned out: once the brain has measured a layout, it stops checking. So the depth
+keeps changing in four ways: <b>slow drifts</b> (page parts slowly rise or sink), <b>quick shifts</b> (tiny changes that
+jump from place to place), <b>picture shifts</b> (one depth inside a photo or video moves), <b>word shifts</b> (1 to 4
+words move) and <b>spread shifts</b> (more words, anywhere in view). On top of these, small dots keep appearing beside the edges in pictures. Each change is a new depth
+measurement for your brain.</div>
+
+<div class="point"><b>Look for the changes.</b> Keep watching for things that move in depth, and note each one to
+yourself when you catch it: "that paragraph came forward", "that word went back". Never ignore them; finding them is
+what trains. At first this takes deliberate searching. With practice it becomes mostly automatic: while you read and
+follow the text, you half-notice the changes as they happen, but you still register each one.</div>
+
+<div class="fig"><img src="figs/shifts.svg" style="width:100%"><div class="cap">Depth over time. A slow drift moves one
+part in and out over several seconds. Quick shifts are smaller and faster, and each one lands on a different part.</div></div>
+
+<h3>Slow drifts</h3>
+<p>Every few seconds one part of the screen (a paragraph, a box, a button, a picture) slowly comes forward or goes back
+over 2 seconds, holds for 3 to 8, and settles again; then a pause, then another part. Most are chosen near your mouse or
+text cursor, where you look and see depth sharpest. The size follows the mode: large in HEAVY (100" to 600"), medium in
+SPARSE and AI EVERYWHERE (30" to 150"), tiny in FINE (8" to 40", with every fourth one clearly visible so you know what
+to look for). The slow fade means one eye alone sees no movement worth noticing; only the comparison of the two eyes
+shows it.</p>
+<p>A second slow drift runs at the same time, with the same sizes and timing, on page parts well away from the mouse.
+Your side vision meets depth changes as often as the centre does.</p>
+
+<h3>Quick shifts</h3>
+<p>Quick shifts run in every mode. A page part changes depth by a FINE-sized step (8" to 40", every fourth one a clearer
+60" to 120"), fades in over 0.4 seconds, holds for 1 to 2 seconds, and then the change jumps to another part. Two run at
+once: one near where you work, one away from it. In FINE they take the place of the slow drifts.</p>
+<p><b>Why:</b> a slow drift gives the brain one measurement every 10 seconds or so. Quick shifts give it one every
+couple of seconds, all at the size that sits on most people's limit, and the jumping place trains you to scan the
+whole screen for depth instead of waiting for it. The 0.4-second fade is about as fast as tiny depth can still be seen;
+an instant jump would read as a flicker, not as depth.</p>
+<p><b>What you see:</b> at first, little. Now and then a clearer one stands out, which shows you what to look for. Over
+days you catch more of the small ones, and the page feels like it is never quite still.</p>
+<p><b>Sizes:</b> two settings scale the shifts: Quick shift size (the quick shifts) and Word shift size (word and
+spread word shifts). 1 is normal; lower makes them smaller and harder to spot, higher makes them larger. Picture
+shifts and slow drifts keep their sizes.</p>
+
+<div class="fig"><img src="figs/word_picture.svg" style="width:100%"><div class="cap">Left: a word shift moves 1 to 4 words, here
+one. Right: a picture shift moves everything at one depth in a photo, here the person, while the sky and the hill stay
+put. Dashed lines show where they were.</div></div>
+
+<h3>Picture shifts</h3>
+<p>When a photo or video is on screen, the AI depth map is used to pick everything at one depth: a person, a tree, the
+background. That whole layer moves forward or back by 25" to 80", holds, and then another layer moves. The change
+follows the real outlines of things, so it is a person that moves, never a strip or a box.</p>
+<p><b>What you see:</b> some pictures seem to have a very slight motion, as if the person in them leaned in a little
+or the background breathed. That is expected: it is the depth shift, not the picture changing.</p>
+<p><b>Why:</b> in real scenes, depth differences between objects are what you most often judge. A picture shift asks
+exactly that: did the person just move nearer than the tree?</p>
+
+<h3>Word shifts</h3>
+<p>When no photo or video is on screen, words shift instead: 1, 2, 3 or 4 neighbouring words on one line (picked at
+random each time) come forward or go back by a FINE-sized step (8" to 40", every fourth one a clearer 60" to 120"),
+hold, and other words follow somewhere else. Words are found in the picture of the screen, so this works in any
+program. The Larger word shifts switch in the settings makes every word shift 60" to 120"; it is off by default.</p>
+<p><b>Why:</b> a word is the smallest target on the page, and the words around it stay put, giving the closest possible
+comparison. You meet these while reading, so the training is part of the reading itself.</p>
+
+<h3>Spread shifts</h3>
+<p>With quick shifts on, six more word shifts run at once anywhere in view, not near the mouse, each at least 300 pixels from the others,
+with the same size and timing as the word shifts. On a photo or video, a patch of it (about a quarter of the picture
+each way) at one depth moves instead, by 25" to 80". A spread shift ends early when another change takes its part.
+How many run is a setting (0 to 8; 0 turns them off).</p>
+<p><b>Why:</b> the other shifts are mostly near where you work. These put depth changes all around the page, so even
+while you look elsewhere, there is something to catch at the edge of your view.</p>
+
+<h3>The small dots</h3>
+<div class="fig"><svg class="wide" width="560" height="150" viewBox="0 0 560 150"><g font-size="10.5">
+ <rect x="20" y="20" width="200" height="110" fill="#bcd7ee"/><path d="M60 130 Q 100 40 150 130 Z" fill="#4f7a3d"/>
+ <circle cx="162" cy="100" r="4.5" fill="#1d1d1f" fill-opacity="0.6"/><circle cx="48" cy="80" r="4.5" fill="#1d1d1f" fill-opacity="0.6"/>
+ <text x="120" y="145" text-anchor="middle" fill="#555">dots beside the hill's edge, in plain spots</text>
+ <g transform="translate(290,0)">
+ <text x="120" y="14" text-anchor="middle" fill="#555">seen from the side</text>
+ <line x1="20" y1="110" x2="240" y2="110" stroke="#999"/><text x="20" y="125" fill="#555">screen</text>
+ <rect x="100" y="70" width="40" height="8" fill="#4f7a3d"/><text x="120" y="64" text-anchor="middle">the hill's edge</text>
+ <circle cx="170" cy="58" r="4.5" fill="#1d1d1f"/><text x="180" y="52">one dot in front</text>
+ <circle cx="112" cy="92" r="4.5" fill="#1d1d1f"/><text x="20" y="96">the next behind</text>
+ </g></g></svg></div>
+<div class="point">The small round dots that keep appearing and fading in photos and videos are depth markers. Each one
+sits in a plain spot right beside an edge, a little in front of or a little behind the thing next to it.</div>
+<p><b>What they are:</b> small round spots, about 10 pixels wide, dark on light backgrounds and light on dark ones. Up to
+six show at once. Each fades in, stays for 4 to 7 seconds, fades out, and a new one appears somewhere else.</p>
+<p><b>Where and how deep:</b> each dot is placed in a flat area 8 to 24 pixels from a strong edge, usually right next to
+a figure in a picture. It takes that figure's depth and then sits slightly nearer or slightly further, alternating: one in
+front, the next behind. The difference scales with the mode: about 278" in HEAVY, 139" in SPARSE and AI EVERYWHERE,
+37" in FINE.</p>
+<p><b>Why:</b> depth is judged most finely between things that are close together; the further apart two things are,
+the worse the judgement. A dot right beside an edge gives your brain a clean, close comparison: is it in front of the edge
+or behind it? Plain areas inside photos otherwise offer nothing to compare. The short life keeps each dot new, so the
+brain measures it instead of treating it as part of the picture.</p>
+
+<h2>7. What to expect</h2>
+<div class="point">First comes learning to hold the 3D. Then the screen starts showing more depth: more
+layers, finer steps, faster merging. Changes in everyday seeing come later and are subtle: more layering in leaves,
+hair, fabric and distance.</div>
+<table>
+<tr><th style="width:16%">Stage</th><th>What usually happens</th></tr>
+<tr><td>First session</td><td>Learning the lock: holding the parallel view while focusing on the screen. Effort, especially in
+HEAVY. Window layers obvious; page levels faint. SPARSE looks rough at first and gets easier within the session.</td></tr>
+<tr><td>Early sessions</td><td>Fast gains from session to session, partly from learning what the depth looks like. Improvements
+often show the next day: sleep consolidates this kind of skill.</td></tr>
+<tr><td>With practice</td><td>The lock becomes automatic and holds without effort. HEAVY feels easy. More page levels are
+readable in FINE. Quick shifts, word shifts and dots are caught sooner, often without searching.</td></tr>
+<tr><td>Later</td><td>Steady, slower gains with plateaus; screen depth feels denser. The studies above
+measured their gains after 2 to 40 hours of training.</td></tr>
+</table>
+<p><b>What carries over best</b> is seeing fine depth differences between nearby things. Gains are largest for the kind
+of picture trained on, which is why the modes vary what you look at: variety spreads learning. Skills tied to the
+parallel eye posture stay with the screen.</p>
+
+<h2>8. The settings window and keys</h2>
+<p>DepthSbS.exe opens the settings window, which starts and stops the 3D view. Ctrl+Alt+C also ends the 3D view, and
+the Pause key always quits at once. Every setting has a one-line explanation and a Reset button; Save applies the
+changes (the 3D view restarts with them).</p>
+<table>
+<tr><th style="width:20%">Tab</th><th>What you can change</th></tr>
+<tr><td>Start</td><td>Start / stop 3D; the parallel-viewing lesson.</td></tr>
+<tr><td>1 Training plan</td><td>The training cycle on or off; minutes per mode; which modes run, in which order, each with its own minutes.</td></tr>
+<tr><td>2 View</td><td>Parallel or cross; switching between them during training; tilt; messages and an eye drawing at each view change.</td></tr>
+<tr><td>3 Difficulty</td><td>Depth per mode; depth rise (every mode's depth grows by a set share per 10 hours trained, up to double);
+stereo-dots level; the sizes of window, page-level, lift and pointer depth.</td></tr>
+<tr><td>4 Display</td><td>Keep the picture's shape or squeeze it; frame-rate limit; status text; the small dots; the typing lens; the 3D
+pointer; screen size and viewing distance (section 4).</td></tr>
+<tr><td>5 Keys</td><td>Every shortcut: press Change, then the new key combination.</td></tr>
+<tr><td>6 Progress</td><td>Hours per day in each mode, tilt results, export to a spreadsheet (CSV).</td></tr>
+<tr><td>More</td><td>Start 3D when the window opens; slow drifts near the mouse and at the sides; quick shifts; picture and word shifts; spread shifts and how many; quick and word shift sizes; larger word and picture shifts; deep page layers;
+reading flat pages (PDFs) and their height; how fast depth eases in;
+soft mode changes; even text; keeping pictures whole; layers following scrolling; where the AI works outside the training
+cycle (photos and video, everything, or off) and how many depth maps a second; edge cleaning.</td></tr>
+</table>
+<table>
+<tr><td>Ctrl+Alt+C</td><td>quit 3D (Pause: quit at once)</td><td>Ctrl+Alt+B</td><td>pause / resume</td></tr>
+<tr><td>Ctrl+Alt+T</td><td>training cycle on / off</td><td>Ctrl+Alt+H</td><td>show the status</td></tr>
+<tr><td>Ctrl+Alt+L</td><td>typing lens on / off</td><td>Ctrl+Alt+N</td><td>small dots on / off</td></tr>
+<tr><td>Ctrl+Alt+P</td><td>parallel / cross</td><td>Ctrl+Alt+D</td><td>stereo-dots block now / back</td></tr>
+<tr><td>Ctrl+Alt+X / W</td><td>more / less depth (training cycle off)</td><td>Ctrl+Alt+R / U</td><td>tilt on / off; tilt test</td></tr>
+</table>
+
+<h2>9. More ways to train</h2>
+<p>These are separate options, each switched on in the settings window.</p>
+
+<h3>Cross viewing</h3>
+<div class="fig"><svg width="300" height="200" viewBox="0 0 250 210">
+  <rect x="20" y="30" width="90" height="12" fill="#1d1d1f"/><rect x="140" y="30" width="90" height="12" fill="#1d1d1f"/>
+  <text x="65" y="22" text-anchor="middle" font-size="10">left half</text><text x="185" y="22" text-anchor="middle" font-size="10">right half</text>
+  <circle cx="95" cy="180" r="12" fill="none" stroke="#1d1d1f" stroke-width="2"/><circle cx="155" cy="180" r="12" fill="none" stroke="#1d1d1f" stroke-width="2"/>
+  <line x1="95" y1="168" x2="185" y2="44" stroke="#e0502f" stroke-width="2"/><line x1="155" y1="168" x2="65" y2="44" stroke="#e0502f" stroke-width="2"/>
+  <circle cx="125" cy="127" r="4" fill="#e0502f"/><text x="125" y="207" text-anchor="middle" font-size="10">eyes cross in front of the screen</text>
+</svg></div>
+<div class="point">Instead of looking through the screen, you cross your eyes in front of it, so the right eye looks at
+the left half and the left eye at the right half. The depth is the same; the eyes work in the opposite direction.</div>
+<p>Cross viewing is easier for most people to learn and works at any picture size. The picture tends to look smaller
+and nearer, where parallel looks bigger and further away. Turning it on offers a short lesson: hold a fingertip halfway
+between your eyes and the screen, look at it until three pictures appear behind it, then lower the finger and keep the
+middle one. In the Sheffield study most of the merging range people gained was in this inward direction. With both views
+on, the training can switch between them, so the same depth steps are seen with the eyes turned out and turned in, which
+may teach the depth itself rather than one eye position.</p>
+
+<h3>Tilt and the tilt test</h3>
+<div class="fig"><svg width="520" height="120" viewBox="0 0 520 120">
+ <rect x="30" y="25" width="200" height="70" fill="#dde8ff" stroke="#1d1d1f" stroke-width="2"/>
+ <rect x="290" y="45" width="200" height="70" fill="#dde8ff" stroke="#1d1d1f" stroke-width="2"/>
+ <line x1="260" y1="25" x2="260" y2="45" stroke="#e0502f" stroke-width="2"/>
+ <text x="260" y="15" text-anchor="middle" font-size="11" fill="#e0502f">up/down gap</text>
+ <text x="130" y="112" text-anchor="middle" font-size="10.5">left half up</text><text x="390" y="38" text-anchor="middle" font-size="10.5">right half down</text>
+</svg></div>
+<div class="point">Tilt moves one half up and the other down, as if your head were tilted. Your eyes then hold a small
+up-and-down difference on top of the mode's own depth work, a direction eyes almost never train.</div>
+<p>The depth amounts don't change; the eyes just have one more job. In one study, 15 minutes a day of up-and-down merging
+practice for a week grew that range by about half, and it was still larger three months later. First measure your own
+limit: with tilt on and the training cycle running, <b>Ctrl+Alt+U</b> starts the tilt test. The tilt grows slowly; press
+Space when you see one picture and again when it splits. It runs five times each way, in each view (about 5 minutes), and
+the average is your limit. Training then tilts to 90% of it, growing slowly, holding, and returning level between
+directions. Re-test now and then: a bigger limit means your eyes hold the merge under more strain.</p>
+
+<h3>The stereo-dots block</h3>
+<div class="point">A 20-minute block on demand (Ctrl+Alt+D) in which faint random dots cover the plain areas of the
+screen, and now and then a shape floats out of them that only two eyes together can see.</div>
+<p>The dots cover page backgrounds and empty panels, never text, photos or video. One shape at a time (square, circle,
+ring or diamond) rises out of them or sinks behind them for 8 to 12 seconds, then another appears somewhere else, about
+four a minute. Neither half alone shows any outline, exactly like the lesson pictures: only the comparison of the two
+eyes reveals it. Quick, picture, word and spread shifts pause during the block, so the shapes are the only thing to find. A thin blue line flashes once around the screen when a new shape starts, telling you when to look,
+never where. Ctrl+Alt+J names the shape and its place, so you can check yourself.</p>
+<table>
+<tr><th>Level</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+<tr><td>Shape depth</td><td>250-500"</td><td>120-400"</td><td>60-250"</td><td>30-150"</td><td>10-120"</td></tr>
+</table>
+<p>Ctrl+Alt+G makes it harder, Ctrl+Alt+F easier. Move up when you find about 8 shapes in 10; from level 2 every third
+shape is a clear one, so you keep knowing what to look for. This is the purest depth exercise in the app: no outline,
+shading or size gives the shape away. Training of this kind roughly halved depth limits in normal adults in one study.
+Press Ctrl+Alt+D again to end it; the interrupted mode continues where it stopped.</p>
+
+<h3>Depth rise</h3>
+<p>In the Difficulty tab, depth rise makes every mode's depth grow by a set share for every 10 hours trained, up to
+double. It keeps the training ahead of you as the steps become easy to see.</p>
+</body></html>

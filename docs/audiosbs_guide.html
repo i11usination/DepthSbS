@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>AudioSbS: the guide</title>
+<link rel="stylesheet" href="guide.css"></head><body>
+
+<h1>AudioSbS</h1>
+<p class="sub">Music that only your brain can hear: what it is, how it works, how the tests work, and what to expect.</p>
+
+<div class="point">AudioSbS, in its ghost mode, turns the music your PC plays into hiss. Each ear gets nothing but hiss, yet you hear the
+song, because the song is hidden in the tiny timing differences between the two ears. The only way to hear it is
+the part of your brain that compares your two ears. Listening to ghost music makes that comparison do all the work,
+hour after hour, and the training modes make it harder step by step.</div>
+
+<h2>1. How a song can hide in hiss</h2>
+<div class="point">Both ears get the same random hiss. At the pitches where the song has a note, the right ear's
+copy of the hiss is shifted by up to half a wave. Each ear alone still hears plain random hiss. Only the
+comparison of the two ears shows where the shifts are, and that pattern is the song.</div>
+
+<h3>Spot the difference</h3>
+<div class="fig"><img src="figs/panels.svg" style="width:96%"><div class="cap">Each grid alone is random. They are
+identical except in a few places, and the places where they differ draw a musical note. AudioSbS does the same thing with sound.</div></div>
+<p>Look at the left grid alone: random. The right grid alone: also random. Nothing in either one tells you there is
+a note. Only when you compare them square by square does the note appear. Ghost music works the same way: each ear
+gets "random squares" (hiss), and the song is written only in the differences.</p>
+
+<h3>The shift, one pitch at a time</h3>
+<div class="fig"><svg id="waves" width="560" height="272" viewBox="0 0 560 272"></svg>
+<div class="cap">Hiss is made of thousands of pitches. Where the song has no note, the two ears' waves line up.
+Where it has a note, the right ear's wave is moved by up to half a wave.</div></div>
+<p>Hiss is a mix of every pitch at once. AudioSbS splits it into 169 narrow pitch bands up to 1,800 Hz and, about 86 times a
+second, checks which bands hold a note of the song. In those bands it slides the right ear's wave along by up to half a
+wave. How loud each band is never changes, and a slid random wave is still random, so one ear alone has nothing to
+find. Your ears and brain, though, compare the timing of the two ears pitch by pitch. A band whose waves line up
+sounds like ordinary hiss in the middle of your head. A band whose waves don't line up stands out as a tone. Put
+together, those tones are the song.</p>
+<p>This is a known effect of hearing, called <b>Huggins pitch</b> after the first people to describe it (Cramer and
+Huggins, 1958). It is the sound version of a random-dot stereogram: two pictures of random dots that show a shape
+only when the two eyes' views are compared.</p>
+
+<h3>What the sound really looks like</h3>
+<p>These are pictures of the same 4 seconds of a tune, made by the app itself. Pitch goes up, time goes right.</p>
+<div class="pics">
+ <div><img src="figs/song.png"><span class="lab">The song.</span> What the music player sends: a melody stepping along,
+ with its overtones above and a bass line at the bottom.</div>
+ <div><img src="figs/left.png"><span class="lab">Left ear.</span> Plain hiss. No trace of the song.</div>
+ <div><img src="figs/right.png"><span class="lab">Right ear.</span> Also plain hiss, and it looks the same as the left.</div>
+ <div><img src="figs/compared.png"><span class="lab">The two ears compared.</span> Where the two ears' waves differ.
+ The song is back, note for note.</div>
+</div>
+<p>You can check this yourself. Take one earbud out and the song is gone: just hiss. Put it back and the song returns.
+Played on one speaker, the two hisses mix in the air and the ghost falls apart, and a "mono audio" setting removes it
+entirely. AudioSbS needs earphones, both in.</p>
+
+<h3>Why only up to 1,800 Hz</h3>
+<p>The ear nerve keeps the exact timing of a wave only for lower pitches, up to about 1,500 Hz. Above that, the two
+ears' timing can't be compared, so a shift there would carry nothing. AudioSbS shifts fully up to 1,200 Hz and fades the
+shift out by 1,800 Hz. That covers voices, melodies, chords and bass, but not the hiss of an "s" or the shine of cymbals.</p>
+
+<h2>2. Why this is training</h2>
+<div class="point">With normal music each ear hears the song by itself, so the brain never has to compare the two
+ears closely. With ghost music the comparison is the only way to the song, so the comparison works all the time.</div>
+<div class="fig"><svg class="wide" width="560" height="150" viewBox="0 0 560 150">
+ <g font-size="11">
+ <rect x="10" y="20" width="80" height="30" rx="4" fill="#eef0f3" stroke="#33475b"/><text x="50" y="39" text-anchor="middle">ears</text>
+ <rect x="130" y="20" width="120" height="30" rx="4" fill="#fde6df" stroke="#e0502f"/><text x="190" y="39" text-anchor="middle">brainstem: compare</text>
+ <rect x="290" y="20" width="100" height="30" rx="4" fill="#eef0f3" stroke="#33475b"/><text x="340" y="39" text-anchor="middle">midbrain</text>
+ <rect x="430" y="20" width="120" height="30" rx="4" fill="#eef0f3" stroke="#33475b"/><text x="490" y="39" text-anchor="middle">hearing cortex: tune</text>
+ <line x1="90" y1="35" x2="130" y2="35" stroke="#1d1d1f"/><line x1="250" y1="35" x2="290" y2="35" stroke="#1d1d1f"/><line x1="390" y1="35" x2="430" y2="35" stroke="#1d1d1f"/>
+ <text x="280" y="80" text-anchor="middle" fill="#555">Normal music: each ear already carries the song, so the comparison step is barely needed.</text>
+ <text x="280" y="100" text-anchor="middle" fill="#e0502f">Ghost music: the comparison step is the only way through, so it works every second.</text>
+ <text x="280" y="130" text-anchor="middle" fill="#555">Each real-song moment then shows the brain the right answer.</text>
+ </g></svg></div>
+<p>The comparison happens early, in the brainstem. Cells there receive the signal from both ears and fire when the
+two arrive at matching times. Their results travel up to the hearing cortex, which turns them into notes and a melody.
+This same comparison tells you where sounds are, keeps a voice clear in a noisy room, and gives music its width.</p>
+<p>Brains do retune this system in adults. People wearing an earplug relearn where sounds come from by shifting
+which cues they trust (Kumpik, Kacelnik and King, 2010). People given new ear moulds lost up-and-down hearing at
+once and got it back over days to weeks, and their old ears still worked the moment the moulds came out (Hofman,
+Van Riswick and Van Opstal, 1998). That kind of change needs three things: a task that matters, feedback on the right
+answer, and lots of practice near the edge of what you can do. Ghost mode gives all three: the song only comes through
+the comparison, the real song plays now and then as the answer, and the training modes keep the task near your limit.</p>
+
+<h2>3. What you will hear</h2>
+<div class="point">A faint tune inside your head, inside a hiss that fills your head, like a song heard through a
+wall. Melody, chords and bass come through. Lyrics are muffled, and loud and soft parts are evened out.</div>
+<ul>
+<li><b>Where it sits:</b> always inside your head, on the line between your ears. Never outside, above, or in front.
+One timing cue can only place a sound on that line.</li>
+<li><b>What comes through:</b> voice melody, chords and tunes most clearly; bass from about 40 Hz up, best on long
+notes; drum hits as soft thumps; cymbals and "s" sounds as a hint of sparkle.</li>
+<li><b>What gets lost:</b> the tone colour of instruments, the difference between loud and soft, and most consonants
+(they sit above 1,800 Hz). Vowels survive, so a song you know still sounds like itself.</li>
+<li><b>Songs you know are much clearer.</b> Your memory of the tune guides what you hear. That is also why the real
+song plays at the start of each new song.</li>
+<li><b>The first minutes</b> are mostly hiss with glimpses of the tune. Most people pick it up quickly: in one study,
+49 untrained listeners named melodies played this way 93% of the time, against 97% for ordinary tones
+(Akeroyd, Moore and Moore, 2001).</li>
+</ul>
+
+<h2>4. A listening session</h2>
+<div class="point">Play your own music as usual. Each new song starts real for 10 seconds, then turns to ghost.
+Every 35 to 45 seconds the real song comes back for 3 seconds, then ghost again.</div>
+<div class="fig"><svg class="wide" width="560" height="80" viewBox="0 0 560 80"><g font-size="10.5">
+ <rect x="10" y="20" width="60" height="28" fill="#33475b"/><text x="40" y="38" text-anchor="middle" fill="#fff">real 10 s</text>
+ <rect x="70" y="20" width="200" height="28" fill="#fde6df" stroke="#e0502f"/><text x="170" y="38" text-anchor="middle">ghost 35-45 s</text>
+ <rect x="270" y="20" width="22" height="28" fill="#33475b"/><text x="281" y="62" text-anchor="middle">3 s</text>
+ <rect x="292" y="20" width="200" height="28" fill="#fde6df" stroke="#e0502f"/><text x="392" y="38" text-anchor="middle">ghost 35-45 s</text>
+ <rect x="492" y="20" width="22" height="28" fill="#33475b"/><text x="503" y="62" text-anchor="middle">3 s</text>
+ <text x="530" y="38">...</text><text x="10" y="12" fill="#555">a new song starts (after half a second of silence)</text>
+</g></svg></div>
+<p><b>Why the real song comes back.</b> First, it tells your brain which tune to listen for and where you are in it:
+knowing the actual tune is what lets people follow a melody in a mix of sounds (Dowling, 1973). Second, it is the
+answer key. If the real song is where you thought it was, that match is the signal that teaches the brain its
+reading was right. Third, every song is brought to the same loudness first, so the ghost stays equally strong from
+song to song.</p>
+<p><b>How to listen.</b> Follow the song loosely and roughly know where you are in it. That is full training. At
+each 3-second real moment, notice whether the song is where you thought. Straining hard to dig a tune out of the hiss
+doesn't help; relaxed attention does. Drifting off still lets the comparison run, but it learns much less. You never
+need to know which training mode is on.</p>
+<p>The training modes below take turns during ghost time, 4 minutes each: Room, then Place, then Separation, and
+around again. Gap mode runs underneath all of them.</p>
+
+<h2>5. The training modes</h2>
+<p>Each mode makes the ear comparison harder in a different way. Because the comparison is the only way to the song,
+your brain can't route around the difficulty: it has to get better at it.</p>
+
+<div class="mode"><div class="keep"><svg class="icon" width="110" height="110" viewBox="0 0 120 120">
+ <circle cx="60" cy="60" r="40" fill="none" stroke="#33475b" stroke-width="2"/><rect x="14" y="52" width="6" height="16" fill="#33475b"/><rect x="100" y="52" width="6" height="16" fill="#33475b"/>
+ <g fill="#9aa7bf"><circle cx="40" cy="45" r="3"/><circle cx="75" cy="40" r="3"/><circle cx="55" cy="80" r="3"/><circle cx="85" cy="70" r="3"/><circle cx="35" cy="72" r="3"/><circle cx="70" cy="50" r="3"/><circle cx="48" cy="30" r="3"/><circle cx="80" cy="88" r="3"/><circle cx="30" cy="58" r="3"/><circle cx="90" cy="50" r="3"/></g>
+ <circle cx="60" cy="60" r="6" fill="#e0502f"/><text x="60" y="114" text-anchor="middle" font-size="10">Room</text></svg><h3>Room</h3>
+<p class="point" style="margin-top:0">The hiss in your two ears becomes partly different, like sound in a big room. The
+tune has to be pulled out of a wider, messier hiss.</p></div><div>
+<p><b>What changes:</b> part of each ear's hiss is swapped for hiss the other ear doesn't get. The amount rises and
+falls slowly over 20 seconds, so the hiss "breathes" wider and narrower.</p>
+<p><b>Why it is harder:</b> the brain hears the ghost by lining the two ears up and cancelling what matches; what is
+left over is the tune. The less alike the two ears are, the less cancels cleanly, and the leftover hiss buries the notes.</p>
+<p><b>What it trains:</b> telling "the ears match" from "the ears almost match", precisely. That same cue is what makes
+a sound feel wide, roomy or outside your head: the less two ears match, the wider people hear a sound (Blauert and
+Lindemann, 1986). In everyday listening it is reverb and stereo width.</p>
+<p><b>Expected outcome:</b> reverb heard as a space with a shape rather than a wash, wider-sounding mixes, music sitting
+a little more outside your head.</p></div></div>
+
+<div class="mode"><div class="keep"><svg class="icon" width="110" height="110" viewBox="0 0 120 120">
+ <circle cx="60" cy="60" r="40" fill="none" stroke="#33475b" stroke-width="2"/><rect x="14" y="52" width="6" height="16" fill="#33475b"/><rect x="100" y="52" width="6" height="16" fill="#33475b"/>
+ <circle cx="40" cy="60" r="7" fill="#e0502f"/><circle cx="62" cy="60" r="7" fill="#e0502f" fill-opacity="0.35"/>
+ <path d="M45 48 Q 51 40 57 48" fill="none" stroke="#e0502f"/><text x="60" y="114" text-anchor="middle" font-size="10">Place</text></svg><h3>Place</h3>
+<p class="point" style="margin-top:0">The tune sits off to one side of your head and glides between two spots. As you
+level up, the two spots move closer together, so telling them apart takes finer hearing.</p></div><div>
+<p><b>What changes:</b> the size of the shift between the ears. The tune holds one position for 6 seconds, glides to
+the second over 2 seconds, holds, glides back. About once a minute it changes to the other side of your head.</p>
+<p><b>Why it is harder:</b> in ghost music, position comes only from timing, the same timing that carries the tune.
+Two positions close together differ by a tiny amount of timing between the ears.</p>
+<p><b>What it trains:</b> fine timing comparison, read out as a place. In everyday listening that is where each
+instrument sits in the stereo picture. Huggins tones take a side just as real tones of the same pitch do (Zhang and
+Hartmann, 2008).</p>
+<p><b>Expected outcome:</b> crisper, steadier positions, especially for parts mixed close together. </p>
+<p>The tune can never sit dead centre: no difference between the ears means no ghost. Positions stay between about a
+fifth and four fifths of the strongest shift.</p></div></div>
+
+<div class="mode"><div class="keep"><svg class="icon" width="110" height="110" viewBox="0 0 120 120">
+ <circle cx="60" cy="60" r="40" fill="none" stroke="#33475b" stroke-width="2"/><rect x="14" y="52" width="6" height="16" fill="#33475b"/><rect x="100" y="52" width="6" height="16" fill="#33475b"/>
+ <circle cx="40" cy="60" r="8" fill="#3b6fd8"/><circle cx="82" cy="54" r="7" fill="#e0502f"/>
+ <text x="40" y="80" text-anchor="middle" font-size="9">bass</text><text x="82" y="76" text-anchor="middle" font-size="9">tune</text>
+ <text x="60" y="114" text-anchor="middle" font-size="10">Separation</text></svg><h3>Separation</h3>
+<p class="point" style="margin-top:0">The bass and the melody are placed in two different spots, and you hold them
+apart. As you level up, the bass moves back toward the melody, so the two get harder to keep separate.</p></div><div>
+<p><b>What changes:</b> the bass note and its overtones get one shift, everything else gets another. One hiss can carry
+two places because the shift is set pitch by pitch. At first the bass sits on the opposite side from the melody; the
+sides swap about every minute.</p>
+<p><b>What it trains:</b> building two ghost sounds at once and keeping them apart, by grouping sounds by place as well
+as by pitch. In everyday listening that is hearing a band as separate instruments instead of one block of sound.</p>
+<p><b>Expected outcome:</b> bass, voice and side parts easier to follow separately in busy music.</p></div></div>
+
+<div class="mode"><div class="keep"><svg class="icon" width="110" height="110" viewBox="0 0 120 120">
+ <circle cx="60" cy="60" r="40" fill="none" stroke="#33475b" stroke-width="2"/><rect x="14" y="52" width="6" height="16" fill="#33475b"/><rect x="100" y="52" width="6" height="16" fill="#33475b"/>
+ <circle cx="60" cy="60" r="12" fill="none" stroke="#e0502f" stroke-width="2" stroke-dasharray="4 3"/>
+ <text x="60" y="114" text-anchor="middle" font-size="10">Gap</text></svg><h3>Gap mode</h3>
+<p class="point" style="margin-top:0">Every few seconds the ghost song stops for a moment while the hiss carries on.
+Your brain learns to carry the song across the break, so you keep hearing it. The breaks grow longer as you get better.</p></div><div>
+<p><b>What changes:</b> every 4 to 8 seconds, at random, the ghost fades out in 20 milliseconds, stays off for the gap
+length, and fades back in where the song really is by then. The hiss in each ear never changes, so nothing in either ear
+marks the gap: only the comparison falls quiet. There are no gaps near a real-song moment, during a Place glide, or
+at a change of mode. Gap mode starts at a tenth of a second; the gap test then finds your own length.</p>
+<p><b>Why a gap can go unnoticed:</b> two systems compete. One says "a steady sound could have covered the missing
+part, so it probably carried on", and fills the gap in (the continuity illusion, Warren, 1970; stronger for familiar
+tunes). The other says "the note I expected didn't arrive", and flags the silence. In short gaps few expected notes go
+missing, so filling in wins. In long gaps the misses pile up and you hear the break. Your edge is where the two balance,
+and training sits right at it.</p>
+<p><b>What it trains:</b> your memory and expectation of music supplying the song while no sound arrives. When the
+ghost comes back, it comes back where the song really is, so any drift in your inner version is heard as a small jump:
+that is the check.</p>
+<p><b>Expected outcome:</b> background lines (pads, bass under vocals) that feel continuous under louder hits, hearing
+the next phrase of a known song ahead of time, a steadier inner beat through breaks, and more vivid music in your head.</p></div></div>
+
+<h2>6. Levels: how the modes get harder</h2>
+<div class="point">Each mode has 9 levels, 0 to 8. Every hour you spend in that mode moves it up one level. Level 8 is
+your own limit, measured by the calibration test.</div>
+<div class="fig"><svg class="wide" width="560" height="70" viewBox="0 0 560 70"><g font-size="10.5">
+ <rect x="10" y="20" width="540" height="22" fill="url(#gr)" stroke="#33475b"/>
+ <defs><linearGradient id="gr"><stop offset="0" stop-color="#e9f2e9"/><stop offset="1" stop-color="#e0502f"/></linearGradient></defs>
+ <text x="14" y="14">level 0: comfortably inside your limit</text><text x="546" y="14" text-anchor="end">level 8: at your limit</text>
+ <text x="280" y="60" text-anchor="middle" fill="#555">one level per hour listened in that mode</text></g></svg></div>
+<p>Only ghost time in that mode counts, and each mode counts its own hours. At level 0, Room uses half of your limit,
+and Place and Separation use twice the distance of your limit (as much as the mode allows). At level 8, each sits exactly
+at your limit, the point where you are right about four times in five. Until you take the calibration test, standard
+starting values stand in for your limits.</p>
+<p>Your limit for each mode is the middle value of your newest three tests, so one bad day barely moves it, and
+re-testing never wipes anything. As you improve, a new test moves your limit, and the training follows.</p>
+
+<h2>7. The tests</h2>
+<div class="point">Ghost mode works from the first minute. Until you take the tests, standard starting values are used:
+standard limits for the three modes, and 0.10-second breaks in gap mode. Taking both tests is advised: training then
+fits your own hearing, and each new test gives you a number to compare, so you can follow your progress. The
+Start tab shows which tests you have taken; the <b>?</b> next to each test explains it.</div>
+<h3>Calibration test (about 12 minutes)</h3>
+<div class="point">The calibration test finds, for each of the three modes, the hardest setting you can still hear
+correctly about four times in five. Each round plays two short clips and asks which one had the thing in question.</div>
+<p>Start it with <b>Calibration test</b> on the Start tab. Ghost mode stops while it runs, because both would play to
+your earphones. Pick your earphones, then choose all three tests or one. Nothing plays until you press Play.</p>
+<p>Each test opens with a short explanation and a <b>Play example</b> button that shows the answer afterwards; play it
+as often as you like. In the test itself, each round goes:</p>
+<ul>
+<li>Press <b>Play</b> (or Space): clip 1 plays (1.8 s), a short pause, then clip 2 (1.8 s).</li>
+<li>Answer <b>1</b> or <b>2</b>. <b>Replay</b> as often as you like. If you are not sure, guess.</li>
+<li>Every round uses a fresh random clip. Esc stops the test (nothing saved for that test).</li>
+</ul>
+<table>
+<tr><th style="width:16%">Test</th><th style="width:32%">What you hear</th><th style="width:26%">The question</th><th>What to listen for</th></tr>
+<tr><td>Room</td><td>Both clips are ghost music. One hides a tune (a melody with a bass line). The other hides a jumble of fast random notes.</td>
+<td>Which clip had the tune, not a jumble?</td><td>Which one you could hum along to. As you get it right, the hiss becomes roomier.</td></tr>
+<tr><td>Place</td><td>The same ghost tune off to one side in both clips. In one it sits further out toward that ear, in the other nearer the middle.</td>
+<td>In which clip was the tune further out to the side?</td><td>Where the tune seems to sit inside your head. As you get it right, the two spots move closer.</td></tr>
+<tr><td>Separation</td><td>A ghost tune with a bass line in both clips. In one, the bass has moved away from the melody; in the other they are together.</td>
+<td>In which clip were the bass and melody split?</td><td>The low notes: with the melody, or somewhere else? As you get it right, the bass moves back toward the melody.</td></tr>
+</table>
+<p><b>How it finds your limit.</b> Three right answers in a row make the next round harder; one wrong answer makes it
+easier. This settles where you are right about 79% of the time: your limit. Each test ends after 8 changes of direction
+or 45 rounds, usually 25 to 45 rounds, 3 to 5 minutes. Near the end many rounds feel like coin flips. That is how it is
+meant to feel: the test is working right at your edge. If you can't hear the difference even at the easiest setting
+(four misses there), the test stops and uses the easiest setting. Results are saved after each finished test.</p>
+<p>Re-test now and then, for example every few weeks. If your limit has moved, training moves with it.</p>
+<p><b>A test that went wrong</b> (you were interrupted, misunderstood the question, or the earphones slipped) can be
+removed: in the <b>Progress</b> tab, select it in the list of tests and press <b>Remove selected test</b>. Your limits
+are worked out again from the tests that remain, or go back to the starting values if none remain.</p>
+
+<h3>Gap test (4 to 8 minutes)</h3>
+<div class="point">The gap test finds the longest break in the ghost song that you rarely notice. You listen to
+ghost music as usual and press a key whenever you hear a break.</div>
+<p>Start ghost mode, play music you like, and press <b>Gap test</b> on the Start tab. The test plays plain ghost music
+(no real-song moments, no training mode). Every 4 to 8 seconds, the ghost may stop for a short break. Press
+<b>Space</b> (or the "I heard a break" button) whenever you hear one; a press counts within 1.5 seconds of the moment.</p>
+<ul>
+<li><b>Some moments have no break at all</b>, about one in five. They check that you only press for real breaks. If you
+press on more than 30% of them, the test doesn't count and your gap length stays as it was.</li>
+<li><b>How it finds your edge:</b> three breaks in a row that you miss make the next one longer; a break you catch makes
+it shorter. It settles where you catch about one break in five, so gap mode stays mostly seamless. The first test climbs
+from zero in larger steps, then fine steps of 0.03 s. Your edge is the average of the last six turning points.</li>
+<li><b>Later tests</b> start at your saved edge and only go up. Your edge never falls.</li>
+<li>The test ends by itself. Stopping it early saves nothing.</li>
+<li><b>A gap test that went wrong</b>, for example one where you stopped listening and the breaks climbed, can be removed
+in the <b>Progress</b> tab. Breaks then go back to your best remaining gap test (0.10 s if none), and the slow growth
+starts again from there. "I heard a break" is greyed out except during a gap test.</li>
+</ul>
+<p><b>After the test, gaps grow on their own.</b> While gap mode is on, the gap length rises 5% for every hour of
+listening. After two hours without stepping back, the length you had two hours earlier becomes your new floor, which
+never falls. If you start hearing the breaks, the <b>Breaks showing</b> button (switched on in the Training plan tab)
+makes the gaps 15% shorter, at most once every 10 minutes and never below your floor; growth carries on from there.
+To use it, type <b>Confirm</b> and press Enter, so it is never pressed by accident.</p>
+
+<h2>8. What to expect</h2>
+<div class="point">The first changes show up in ghost music itself: the tune gets easier to follow under harder
+settings. Changes in normal music come more slowly, mostly as width, space and separation.</div>
+<p>The best outcome is instruments that each sit in their own spot with room around them, a little outside your head.
+Gains are largest for the kind of sound you train on, and music recorded in mono or played through one speaker has no
+between-ear difference to show. A simple way to follow your own change: pick five songs, always use the same earphones,
+and now and then rate width, separation and "outside the head" from 1 to 10.</p>
+
+<h2>9. Setting up and every setting</h2>
+<h3>One-time setup</h3>
+<ul>
+<li>Install <b>VB-CABLE</b> (free, vb-audio.com/Cable): unzip, right-click VBCABLE_Setup_x64.exe, Run as administrator,
+Install Driver, then restart Windows.</li>
+<li>In the Windows sound settings, set the output to <b>CABLE Input (VB-Audio Virtual Cable)</b>. Everything the PC
+plays now goes to AudioSbS first.</li>
+<li>Open <b>AudioSbS.exe</b>, choose your earphones in the <b>Sound</b> tab, press <b>Start ghost mode</b>, play music.</li>
+<li>To hear the PC normally again, stop AudioSbS and set the Windows output back to your earphones.</li>
+</ul>
+<p>The normal Windows volume keeps working as usual; AudioSbS follows it.</p>
+<h3>The tabs</h3>
+<table>
+<tr><th style="width:20%">Tab</th><th>What you can change</th></tr>
+<tr><td>Start</td><td>Start / stop ghost mode; calibration test; volume up and down; gap test and the "I heard a break" button.
+The status line shows the current mode and level, what comes next, the delay, and any sound glitches.</td></tr>
+<tr><td>1 Training plan</td><td>Which modes take turns and in which order; minutes per mode (4); gap mode on or off; the
+"Breaks showing" button.</td></tr>
+<tr><td>2 Sound</td><td>Earphones; a volume trim on top of the Windows volume; how long the real song plays at a new song
+(10 s) and in the short moments (3 s); how far apart the short moments come (35 to 45 s).</td></tr>
+<tr><td>3 Difficulty</td><td>Minutes of listening per level (60); the calibration test.</td></tr>
+<tr><td>4 Keys</td><td>"I heard a break" (Space) and volume trim (Up / Down), active while the AudioSbS window is in front.</td></tr>
+<tr><td>5 Progress</td><td>Hours per mode, the level of each, your limits and every test result; remove a test that went wrong; export to a spreadsheet (CSV).</td></tr>
+<tr><td>More</td><td>Start ghost mode when the window opens.</td></tr>
+</table>
+
+<script>
+const s = document.getElementById("waves");
+function wave(y, shift, col) {
+  let d = "";
+  for (let x = 120; x <= 540; x += 3) {
+    const v = y - 16 * Math.cos(((x - 120) / 70) * 2 * Math.PI + shift);
+    d += (x === 120 ? "M" : " L") + x + " " + v.toFixed(1);
+  }
+  return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+}
+s.innerHTML = `<g font-size="11.5">
+<text x="4" y="18" font-weight="600">A pitch with no note</text>
+<text x="4" y="54" fill="#555">left ear</text>${wave(50, 0, "#33475b")}
+<text x="4" y="98" fill="#555">right ear</text>${wave(94, 0, "#33475b")}
+<text x="330" y="132" text-anchor="middle" fill="#555">lined up: heard as ordinary hiss</text>
+<text x="4" y="150" font-weight="600" fill="#e0502f">A pitch with a note</text>
+<text x="4" y="186" fill="#555">left ear</text>${wave(182, 0, "#33475b")}
+<text x="4" y="230" fill="#555">right ear</text>${wave(226, Math.PI, "#e0502f")}
+<text x="330" y="266" text-anchor="middle" fill="#e0502f">half a wave apart: stands out as a tone</text></g>`;
+</script>
+</body></html>

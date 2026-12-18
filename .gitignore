@@ -1,0 +1,14 @@
+venv/
+build/
+dist/
+__pycache__/
+*.pyc
+settings.json
+auto_state.json
+tilt_state.json
+no_input_log.txt
+depthsbs.log*
+models/*.onnx
+audiosbs_data/
+ghost_data/
+stop.request

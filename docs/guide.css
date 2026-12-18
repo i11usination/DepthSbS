@@ -1,0 +1,34 @@
+@page { size: A4; margin: 15mm 16mm 15mm 16mm; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.8pt; line-height: 1.5; color: #1d1d1f; }
+h1 { font-size: 24pt; margin: 0 0 2pt; }
+h2 { font-size: 15pt; margin: 22pt 0 4pt; border-bottom: 1.5pt solid #1d1d1f; padding-bottom: 2pt; page-break-after: avoid; }
+h3 { font-size: 12pt; margin: 14pt 0 2pt; page-break-after: avoid; }
+h4 { font-size: 10.8pt; margin: 8pt 0 1pt; page-break-after: avoid; }
+p { margin: 3pt 0 6pt; }
+ul { margin: 2pt 0 6pt; padding-left: 16pt; }
+li { margin: 1pt 0; }
+.sub { color: #555; margin-bottom: 12pt; font-size: 12pt; }
+.point { background: #f3f5f8; border-left: 3pt solid #33475b; padding: 5pt 9pt; margin: 4pt 0 8pt; font-size: 11.3pt; }
+.fig { text-align: center; margin: 8pt 0 10pt; page-break-inside: avoid; }
+.fig svg, .fig img { max-width: 100%; }
+.cap { font-size: 9.3pt; color: #555; margin-top: 2pt; }
+table { border-collapse: collapse; width: 100%; font-size: 9.8pt; margin: 5pt 0 9pt; page-break-inside: avoid; }
+th, td { border: 0.75pt solid #bbb; padding: 3pt 6pt; text-align: left; vertical-align: top; }
+th { background: #eef0f3; }
+.row { display: flex; gap: 12pt; align-items: flex-start; page-break-inside: avoid; margin: 6pt 0; }
+.row > svg, .row > .pic { flex: 0 0 auto; }
+.pics { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt 14pt; page-break-inside: avoid; margin: 6pt 0; }
+.pics img { width: 100%; border: 0.75pt solid #ccc; display: block; }
+.pics div { font-size: 9.3pt; color: #444; }
+.lab { font-weight: 600; color: #1d1d1f; }
+.keep { page-break-inside: avoid; }
+.brk { page-break-before: always; }
+.toc { columns: 2; font-size: 10pt; margin: 4pt 0 6pt; }
+svg text { font-family: "Segoe UI", Arial, sans-serif; }
+.mode { clear: both; margin: 6pt 0; }
+.mode svg.icon { float: left; margin: 4pt 12pt 4pt 0; }
+.mode h3 { margin-top: 6pt; }
+.fig svg.wide { width: 100%; height: auto; }
+.mode .point, .mode p, .mode h3 { overflow: hidden; }
+.mode .keep { overflow: hidden; }
+.point { page-break-inside: avoid; }
