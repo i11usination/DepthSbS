@@ -175,7 +175,7 @@ class GhostEngine:
         self.mode_samples = {}             # ghost-time samples per mode, for the minutes
         self.psi_a = self.psi_b = math.pi  # current ghost angles (bass group, rest)
         self.room_cur = 0.0
-        # --- gap mode: a baseline under every stressor; the ghost stops briefly, the ears' hiss doesn't ---
+        # --- gap mode: a baseline under Room and Separation (not Place); the ghost stops briefly, the ears' hiss doesn't ---
         self.drop_on = False               # app toggle
         self.drop_len = 0.0                # gap length in seconds (the edge from the gap test)
         self.drop_g = 1.0                  # ghost share now (1 = on, 0 = in a gap)
@@ -203,21 +203,13 @@ class GhostEngine:
         return int(self.fs * (DROP_SPACING[0] + (DROP_SPACING[1] - DROP_SPACING[0]) * self._drand()))
 
     def _drop_ok(self, now, ta, tb):
-        """A gap may start now: clear of reveals, and the ghost isn't moving (no Place glide, no glide
-        between stressors), so a gap never hides a change the stressor makes."""
+        """A gap may start now: clear of reveals, and the ghost isn't moving (no glide between
+        stressors), so a gap never hides a change the stressor makes."""
         L = self.drop_len
         if now - self.ghost_since < DROP_CLEAR or self.next_reveal - now < L + DROP_CLEAR:
             return False
         if abs(self.psi_a - ta) > 1e-9 or abs(self.psi_b - tb) > 1e-9:
             return False
-        if self.mode == "place":
-            ts = self.gt / self.fs
-            k = 0.0
-            while k <= L + 0.1:
-                u = (ts + k) % PLACE_CYCLE
-                if 6.0 <= u < 8.0 or u >= 14.0:
-                    return False
-                k += 0.05
         return True
 
     def _drop_step(self, ta, tb, sound):
@@ -228,7 +220,9 @@ class GhostEngine:
             self.ghost_since = now
         self.drop_was_ghost = ghost
         target = 1.0
-        if not ghost:
+        # no gaps in Place: its ghost sits to one side, so a gap makes it jump to the middle and back, which
+        # is heard as a jump and can't be filled in. Place time doesn't count as gap time either.
+        if not ghost or (self.mode == "place" and self.force is None):
             self.drop_left = 0
         else:
             if self.drop_req > 0:

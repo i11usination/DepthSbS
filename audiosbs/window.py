@@ -23,7 +23,7 @@ ROWS = {
         ("stressor_minutes", ("float", 1, 60, 1), "Minutes per mode",
          "Minutes of ghost listening each mode lasts before the next one."),
         ("gap", "bool", "Gap mode",
-         "The ghost stops briefly every 4-8 s, so your brain learns to fill the break in. "
+         "In Room and Separation the ghost stops briefly every 4-8 s, so your brain learns to fill the break in. "
          "0.10 s until the gap test sets your own length."),
         ("gap_step_back", "bool", "'Breaks showing' button",
          "Adds a button that makes the gaps 15% shorter when you start to notice them (type Confirm to use it)."),
@@ -86,7 +86,8 @@ HELP = {
     "gap": (
         "Gap test",
         "What it is for\n"
-        "Gap mode stops the hidden song for a moment every 4 to 8 seconds while the hiss carries on. Your brain "
+        "In Room and Separation, gap mode stops the hidden song for a moment every 4 to 8 seconds while the hiss "
+        "carries on. Your brain "
         "learns to carry the song through the break. This test finds the longest break you mostly don't notice: "
         "your edge.\n\n"
         "How training uses it\n"
@@ -120,7 +121,7 @@ HELP = {
         "Separation: the bass line moves away from the melody, then back toward it.\n\n"
         "Each mode has levels 0 to 8. Every hour of listening in that mode moves it up one level; level 8 is "
         "your limit from the calibration test (standard starting values until you take it). Gap mode adds "
-        "short breaks in the song on top of whichever mode is playing."),
+        "short breaks in the song during Room and Separation."),
     "numbers": (
         "The numbers",
         "Hours: ghost listening in each mode.\n"
@@ -638,7 +639,8 @@ class AudioSbSWindow:
                     "Windows volume %.0f dB, trim %+.0f dB   |   delay %s   |   load %.0f%%   |   glitches %d%s" % (
                         d["state"] if d["mode"] == "-" else "%s, %s" % (d["state"], d["mode"]), lvl, d["next"],
                         d["windows_db"], d["trim_db"], d["latency"], d["load"], d["glitches"],
-                        "" if d["gap"] is None else "   |   gap %.2f s" % d["gap"])))
+                        "" if d["gap"] is None else "   |   no gaps in Place" if d["mode"] == "place" else
+                        "   |   gap %.2f s" % d["gap"])))
                 self.gap_test_button.config(text="Stop gap test" if d["gap_test"] else "Gap test")
                 self.break_button.config(state="normal" if d["gap_test"] else "disabled")
             except Exception:

@@ -1,6 +1,6 @@
 """Gap ramp: the gap length climbs by itself while you listen with gap mode on; you step it back when breaks show.
 
-  climb       +CLIMB (5%) per hour of gap-mode listening (ghost time with gap mode on)
+  climb       +CLIMB (5%) per hour of gap-mode listening (Room and Separation time with gap mode on)
   step back   the Breaks showing button, then type "Confirm": length x (1 - BACK), at most once per
               BACK_GAP_MIN minutes; never below the floor
   floor       starts at the tested edge. After LOCK_H hours of gap mode with no step back, the floor rises to

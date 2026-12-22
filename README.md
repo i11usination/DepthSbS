@@ -47,6 +47,9 @@ other before the picture splits.
 Settings and training records are kept next to `DepthSbS.exe` (`settings.json`, `auto_state.json`),
 so the whole folder can be moved or copied.
 
+**Updating:** close both apps, then unzip the new version over the old folder and choose *Replace*. The zip
+holds no settings or records, so yours stay.
+
 ## AudioSbS (the audio tool, `AudioSbS.exe` in the same folder)
 
 Its main mode, ghost mode, turns the music your PC plays into "ghost" music: each ear hears only a soft hiss, and the song is
@@ -61,8 +64,8 @@ The real song plays for 10 s at each new song and 3 s every 35-45 s, as a refere
 Three stressors rotate every 4 minutes: **Room** (the hiss in the two ears becomes partly independent),
 **Place** (the tune moves between two positions), **Separation** (the bass moves away from the melody).
 Each gets one level harder per hour listened, up to your measured limit at level 8.
-**Gap mode** (on by default): the ghost stops briefly every 4-8 s, so your brain learns to fill the
-break in. The **Gap test** finds the longest break you don't notice; gaps then grow slowly from there.
+**Gap mode** (on by default): in Room and Separation the ghost stops briefly every 4-8 s, so
+your brain learns to fill the break in. The **Gap test** finds the longest break you don't notice; gaps then grow slowly from there.
 Run DepthSbS and AudioSbS one at a time on a weaker PC: both together can make the sound choppy.
 
 ## Build from source
