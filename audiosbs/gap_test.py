@@ -86,6 +86,10 @@ class GapStair:
                 self.revs.append(x0)
             self.dir = new_dir
 
+    def skip(self):
+        """The music was silent during the last moment: it doesn't count."""
+        self.pending = None
+
     def done(self):
         return (len(self.revs) >= REVERSALS or self.gaps >= MAX_GAPS
                 or (not self.first and self.at_floor >= FLOOR_STOP))

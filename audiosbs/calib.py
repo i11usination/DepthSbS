@@ -20,7 +20,7 @@ import numpy as np
 
 from . import audio_io, paths  # noqa: E402
 from . import levels as ghost_levels  # noqa: E402
-from .engine import BLOCK, D_MAX, PSI0, SEP_MAX, GhostEngine  # noqa: E402
+from .engine import BLOCK, D_MAX, PSI0, SEP_MAX, SEP_MIN, GhostEngine  # noqa: E402
 
 PI = math.pi
 CLIP, WARM, GAP = 1.8, 0.35, 0.7  # seconds heard per clip; seconds rendered first and dropped; pause between
@@ -32,7 +32,7 @@ TESTS = {
     "room": ("Which clip had the TUNE (a melody), not a jumble of random notes?", 0.15, 0.02, 0.95, True),
     "place": ("In which clip was the tune further OUT to the side?", 0.5 * PI, D_MAX, 0.02 * PI, False),
     "sep": ("In which clip were the bass and the melody SPLIT (coming from two different places)?",
-            0.7 * PI, SEP_MAX, 0.02 * PI, False),
+            0.7 * PI, SEP_MAX, SEP_MIN, False),
 }
 EXPLAIN = {
     "room": "What you hear: in both clips each ear gets only hiss; the music lives in the difference "
@@ -47,11 +47,10 @@ EXPLAIN = {
              "What makes it harder: the two positions move closer together as you get it right.\n\n"
              "Listen for: where the tune seems to be inside your head; which one is further out.",
     "sep": "What you hear: both clips have a ghost tune with a bass line; the melody sits off to one side. "
-           "In ONE clip the bass has moved away from the melody: at the easy start it sits on the OTHER "
-           "side of your head, so the tune feels split in two. In the OTHER clip bass and melody sit "
-           "together on the same side.\n\n"
-           "What makes it harder: the bass moves back toward the melody as you get it right.\n\n"
-           "Listen for: the low notes, with the melody or somewhere else in your head.",
+           "In ONE clip the bass sits on the OTHER side of your head, so the tune feels split in two. "
+           "In the OTHER clip bass and melody sit together on the same side.\n\n"
+           "What makes it harder: bass and melody both move toward the middle as you get it right.\n\n"
+           "Listen for: the low notes. Are they with the melody, or somewhere else in your head?",
 }
 EXAMPLE = {"room": "Clip %d had the tune; the other was the jumble.",
            "place": "Clip %d had the tune further out.",
@@ -120,8 +119,8 @@ def make_trial(key, v, fs, rng):
         a = render(fs, tune, dict(psi=(s * (PSI0 + v / 2),) * 2), seed)
         b = render(fs, tune, dict(psi=(s * (PSI0 - v / 2),) * 2), seed + 1)
     elif key == "sep":
-        a = render(fs, tune, dict(psi=(s * (PSI0 - v), s * PSI0), mode="sep"), seed)      # bass moved by v
-        b = render(fs, tune, dict(psi=(s * PSI0, s * PSI0), mode="sep"), seed + 1)
+        a = render(fs, tune, dict(psi=(-s * v / 2, s * v / 2), mode="sep"), seed)         # v apart
+        b = render(fs, tune, dict(psi=(s * v / 2, s * v / 2), mode="sep"), seed + 1)      # same strength, one place
     if rng.random() < 0.5:
         return a, b, 1
     return b, a, 2
@@ -147,6 +146,7 @@ class Staircase:
 
     def update(self, ok):
         self.trials.append((round(self.v, 5), ok))
+        at_easy = abs(self.v - self.easy) < 1e-9          # was THIS trial at the easiest setting?
         move = 0
         if ok:
             self.run += 1
@@ -163,7 +163,7 @@ class Staircase:
             grow = ((move == 1) == self.up_harder)
             self.v = self.v * self.step if grow else self.v / self.step
             self.v = min(self.hi, max(self.lo, self.v))
-        if not ok and abs(self.v - self.easy) < 1e-9:
+        if not ok and at_easy:
             self.wrong_at_easy += 1
             if self.wrong_at_easy >= 4:
                 self.gave_up = True
@@ -172,6 +172,8 @@ class Staircase:
         k = self.key
         base = dict(unit=ghost_levels.UNITS[k], title=ghost_levels.TITLES[k], trials=len(self.trials),
                     log=[[v, int(ok)] for v, ok in self.trials])      # every trial: size, right/wrong
+        if k == "sep":
+            base["way"] = ghost_levels.SEP_WAY
         if self.gave_up:
             return dict(base, threshold=self.easy, reversals=[], note="not heard at easiest")
         use = self.revs[-6:] if len(self.revs) >= 4 else [self.v]
@@ -184,6 +186,8 @@ def describe(key, r):
     thr = r["threshold"]
     if key in ("place", "sep"):
         txt = "smallest gap you can tell apart: %.2f pi between the two ghost positions" % (thr / PI)
+        if key == "sep" and thr <= SEP_MIN * 1.0001:
+            return "%s: %s, %d trials  (the smallest there is: well done)" % (ghost_levels.TITLES[key], txt, r["trials"])
     else:
         txt = "you still hear the tune with the ears' match down to %.2f" % (1 - thr)
     note = {"not heard at easiest": "  (not heard even at the easiest setting; the easiest size is used)",
@@ -275,7 +279,13 @@ class App:
         fr2 = self.row()
         for k in ORDER:
             self.button(ghost_levels.TITLES[k].split(" (")[0], lambda k=k: self.begin([k]), fr2)
-        self.msg = self.label("", 11, WARN)
+        try:
+            for f in (ghost_levels.TESTS, ghost_levels.PROGRESS):
+                paths.load_json(f)                        # a damaged file is replaced by its copy here
+                paths.keep_copy(f)
+        except OSError:
+            pass
+        self.msg = self.label("  ".join(paths.notes), 11, WARN)
 
     def begin(self, keys):
         if not self.outs:
@@ -454,7 +464,23 @@ class App:
         self.clear()
         self.label(ghost_levels.TITLES[k] + " - done", 18, ACC, bold=True)
         self.label(describe(k, self.results[k]), 12)
-        self.save()
+        self.save_or_retry()
+
+    def save_or_retry(self):
+        try:
+            self.save()
+        except OSError:                                   # another program has the file open
+            _log_error("could not save")
+            self.label("Could not save this result yet: another program has the file open. Close it, then press "
+                       "the button. Your result is still here.", 12, WARN)
+            fr = self.row()
+
+            def again():
+                self.clear()
+                self.save_or_retry()
+            self.button("Save again", again, fr)
+            return
+        self.label("Saved.", 11, DIM)
         self.next_or_finish()
 
     def after_test(self, stopped=False):
@@ -476,12 +502,7 @@ class App:
         """Saves after each finished test, so a later stop loses nothing."""
         rec = dict(date=self.t_start.isoformat(timespec="seconds"), device="pc", output=self.dev_name,
                    fs=self.fs, results=dict(self.results))
-        tests = ghost_levels.own_tests()
-        if tests and tests[-1].get("date") == rec["date"]:
-            tests[-1] = rec
-        else:
-            tests.append(rec)
-        paths.save_json(ghost_levels.TESTS, tests[-60:])
+        ghost_levels.add_test(rec)
 
     def finish(self):
         self.clear()

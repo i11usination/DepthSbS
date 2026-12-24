@@ -59,7 +59,7 @@ GL_MAP_READ_BIT, GL_MAP_PERSISTENT_BIT, GL_MAP_COHERENT_BIT, GL_CLIENT_STORAGE_B
 def _mapped_read_buffers(ctx, n, count):
     """Read-back buffers mapped once for good (OpenGL 4.4 buffer storage), so their memory can be
     copied out by another thread, without the OpenGL context. Every buffer type reads at the same
-    ~4.5 ms per 1.5 MB on the Intel UHD (), so the gain is only that the copy
+    ~4.5 ms per 1.5 MB on an integrated graphics chip, so the gain is only that the copy
     no longer holds up drawing. [(moderngl buffer, numpy view of its memory)], or None."""
     try:
         import glfw
@@ -104,6 +104,35 @@ def _gl_sync_funcs():
         return out
     except Exception:
         return None
+
+
+def _chip_copy_func():
+    try:
+        f = ctypes.WinDLL("mfplat").MFCopyImage
+        f.argtypes = [ctypes.c_void_p, ctypes.c_long, ctypes.c_void_p, ctypes.c_long, ctypes.c_uint, ctypes.c_uint]
+        f.restype = ctypes.c_long
+        return f
+    except Exception:
+        return None
+
+
+_CHIP_COPY = _chip_copy_func()
+
+
+def chip_copy(out, view):
+    """out[:] = view, for a view of the graphics chip's memory (both flat uint8, same length). The
+    processor often reads such memory uncached: numpy takes 2.0-2.6 ms for the half-size copy, Windows'
+    own copy for it (streaming reads) 0.2 ms. Same bytes. Not there or refused: numpy does it."""
+    row = 2880                              # any width does; whole rows, then the rest
+    n = out.size // row
+    if (_CHIP_COPY is None or n == 0 or out.dtype != np.uint8 or view.dtype != np.uint8 or out.size != view.size
+            or not out.flags.c_contiguous or not view.flags.c_contiguous
+            or _CHIP_COPY(out.ctypes.data, row, view.ctypes.data, row, row, n) != 0):
+        np.copyto(out, view)
+        return
+    if n * row < out.size:
+        out[n * row:] = view[n * row:]
+
 
 VS = """
 #version 330
@@ -1255,6 +1284,7 @@ class Renderer:
         return hit
 
     _sparse_now = False
+    sparse_most = 0.0
 
     def _sparse_ease(self, ai_rect, ai_on, mask_scale):
         """ai_ease_s in the older drawing (SPARSE). True while the whole picture must be drawn anew
@@ -1509,7 +1539,7 @@ class Renderer:
                 self._copier = ThreadPoolExecutor(1)
             out = self.mapped_out[self.mapped_next]          # 5 kept arrays in turn (no fresh 1.5 MB)
             self.mapped_next = (self.mapped_next + 1) % len(self.mapped_out)
-            fut = self._copier.submit(np.copyto, out.reshape(-1), self.mapped_pbos[i][1])
+            fut = self._copier.submit(chip_copy, out.reshape(-1), self.mapped_pbos[i][1])
             self.copying.append((fut, i, out))
             return None                                       # handed over on a later call
         return np.frombuffer(self.small_pbos[i].read(), np.uint8).reshape(h, w, 3)
@@ -2073,9 +2103,11 @@ class Renderer:
             self.depth_dirty, self.depth_rects = True, []     # the depth map is not kept up meanwhile
             key = (False, float(view_sign), gain, ai_range, tuple(float(v) for v in ai_rect), ai_on,
                    tuple(float(v) for v in mask_scale), float(sparse), float(self.ai_all),
-                   float(self.even_text), self.dots_state, self.dots_opacity, self.drift_state,
-                   self.bgr_src, self.box)
+                   float(self.even_text), self.dots_state, self.dots_opacity, self.bgr_src, self.box)
+            # (a shift's step changes depth only inside its boxes, which set_drift lists, as in the clean
+            # drawing: its size is not in the key, or every step would draw the whole picture)
             most = self._most(gain, ai_range, ai_on)
+            most, self.sparse_most = max(most, self.sparse_most), most     # (as far as it reached before, too)
             reach = min(64, int(math.ceil(most / 2.0)) + 3)
         self.scene_args = (clean, view_sign, gain, ai_range, ai_rect, ai_on, mask_scale, sparse)
         whole = (not self.screen_same) or key != self.scene_key or got == "all"

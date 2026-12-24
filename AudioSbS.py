@@ -8,9 +8,13 @@ def check():
     import os
     from audiosbs import audio_io, calib, live, paths  # noqa: F401  (every part loads)
     outs = audio_io.outputs()
+    try:
+        vol = "%.1f dB" % live.windows_volume()[1]
+    except Exception as ex:
+        vol = "not read (%r)" % ex
     with open(os.path.join(paths.STATE, "check.txt"), "w", encoding="utf-8") as f:
-        f.write("ok outputs=%d cable=%s pycaw=%s\n" % (
-            len(outs), audio_io.find_cable_input() is not None, bool(__import__("pycaw.pycaw"))))
+        f.write("ok outputs=%d cable=%s windows volume=%s\n" % (
+            len(outs), audio_io.find_cable_input() is not None, vol))
     return 0
 
 

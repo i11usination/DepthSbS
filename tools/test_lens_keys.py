@@ -20,11 +20,23 @@ def check(name, ok, info=""):
 
 
 down = set()
-T.user32 = types.SimpleNamespace(GetAsyncKeyState=lambda vk: 0x8000 if vk in down else 0)
+asked = [0]
+tick = [1000]                # Windows' "time of the last input": moves with every key down or up
+
+
+def key_state(vk):
+    asked[0] += 1
+    return 0x8000 if vk in down else 0
+
+
+T.user32 = types.SimpleNamespace(GetAsyncKeyState=key_state)
+T.winapi = types.SimpleNamespace(last_input_tick=lambda: tick[0])
+T.kernel32 = types.SimpleNamespace(GetTickCount=lambda: tick[0] + 200)
 tw = T.TypingWatcher(hold_s=1.5)
 
 
 def press(keys):
+    tick[0] += set(keys) != down
     down.clear()
     down.update(keys)
     return tw._typed()
@@ -38,6 +50,16 @@ for name, vk in (("letter K", 0x4B), ("digit 5", 0x35), ("comma", 0xBC), ("numpa
 check("Ctrl+C: not typing", press({0x43, 0x11}) == 0)
 check("Win+S: not typing", press({0x53, 0x5B}) == 0)
 check("no key: nothing", press(set()) == 0)
+asked[0] = 0                 # without any new input the 75 keys are not asked again ...
+check("no new input: nothing, and no key is asked", press(set()) == 0 and asked[0] == 0, asked[0])
+check("a key held down is seen on every look", press({0x41}) == 2 and press({0x41}) == 2 and press({0x41}) == 2)
+check("let go: nothing", press(set()) == 0)
+T.kernel32.GetTickCount = lambda: tick[0] + 30      # ... unless that input is only just over
+tw._quiet = None
+press(set())
+asked[0] = 0
+check("input a moment ago: the keys are asked again", press(set()) == 0 and asked[0] >= 70, asked[0])
+T.kernel32.GetTickCount = lambda: tick[0] + 200
 
 
 def step(now, keys):         # the watcher loop's rule, without its thread

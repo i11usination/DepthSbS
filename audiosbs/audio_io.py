@@ -12,6 +12,18 @@ def wasapi_index():
     raise RuntimeError("Windows WASAPI audio not found")
 
 
+def refresh():
+    """Read Windows' device list again: the sound library reads it once, when it starts. Every open stream
+    ends with this, so not while another part of the program plays."""
+    if Player.count:
+        return
+    try:
+        sd._terminate()
+    except Exception:
+        pass
+    sd._initialize()
+
+
 def outputs(include_cable=False):
     """[(index, name, samplerate)] of usable WASAPI outputs (no hands-free headset mode)."""
     api = wasapi_index()
@@ -50,6 +62,7 @@ def is_bluetooth(name):
 class Player:
     """Keeps one output stream open (plays silence between sounds) so Bluetooth
     earbuds never fade in or clip the start of a test sound."""
+    count = 0                                      # how many are open
 
     def __init__(self, device, fs):
         self.fs = fs
@@ -58,6 +71,8 @@ class Player:
         self.stream = sd.OutputStream(device=device, samplerate=fs, channels=2, dtype="float32",
                                       latency="low", callback=self._cb)
         self.stream.start()
+        self.open = True
+        Player.count += 1
 
     def _cb(self, out, frames, t, status):
         with self.lock:
@@ -89,6 +104,9 @@ class Player:
             self.stream.close()
         except Exception:
             pass
+        if self.open:
+            self.open = False
+            Player.count -= 1
 
 
 class Ring:

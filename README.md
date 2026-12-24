@@ -62,7 +62,7 @@ The real song plays for 10 s at each new song and 3 s every 35-45 s, as a refere
 3. Optional: the **Calibration test** finds your limits for the three stressors (about 12 minutes).
 
 Three stressors rotate every 4 minutes: **Room** (the hiss in the two ears becomes partly independent),
-**Place** (the tune moves between two positions), **Separation** (the bass moves away from the melody).
+**Place** (the tune moves between two positions), **Separation** (bass and melody sit on opposite sides).
 Each gets one level harder per hour listened, up to your measured limit at level 8.
 **Gap mode** (on by default): in Room and Separation the ghost stops briefly every 4-8 s, so
 your brain learns to fill the break in. The **Gap test** finds the longest break you don't notice; gaps then grow slowly from there.

@@ -118,6 +118,7 @@ SECTIONS = {
         ("ai_follow_motion", "bool", "Depth follows motion", "Between AI updates the depth moves with the picture."),
         ("capture_thread", "bool", "Capture on its own thread", "Drawing never waits for the screen capture."),
         ("skip_same", "bool", "Skip unchanged frames", "A frame that looks the same is not drawn again."),
+        ("shared_beat", "bool", "Shifts move on one beat", "All shifts and anchor marks step at the same moments: fewer redraws."),
     ],
 }
 

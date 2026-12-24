@@ -374,7 +374,7 @@ class ThreadedCapture:
     """Setting capture_thread: the same zero-copy capture, run on its own thread with
     its own hidden OpenGL context that shares textures with the drawing context.
 
-    On the Intel UHD the interop lock that hands a copied frame to OpenGL took ~6 ms of every
+    On an integrated graphics chip the interop lock that hands a copied frame to OpenGL took ~6 ms of every
     ~14 ms frame (it waits inside the driver, not for the copy). Here that wait happens on the
     capture thread; the drawing thread only picks up the newest finished frame (~0.1 ms).
     Same pictures, no added delay: a frame is handed over as soon as it is locked.

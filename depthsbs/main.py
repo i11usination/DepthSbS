@@ -35,7 +35,7 @@ from .gpucapture import GpuCapture, ThreadedCapture             # noqa: E402
 from .framebus import FrameBus                 # noqa: E402
 from .auto import AutoTrainer, BLOCKS, CONTROLLED, MotionWatch, NoInputLog, is_active      # noqa: E402
 from .dots import CUE_RGB, CUE_THICK, HiddenShapes, LEVELS, level_values      # noqa: E402
-from .drift import PageDrift      # noqa: E402
+from .drift import PageDrift, beat, beat_no, SIZES as DRIFT_SIZES      # noqa: E402
 from . import hunt_extra          # noqa: E402
 from .tilt import TiltTrainer, tilt_px      # noqa: E402
 from .typing_lens import LensView, TypingWatcher  # noqa: E402
@@ -418,6 +418,9 @@ class App:
         for d in [self.word_drift, *self.spread]:
             if d is not None:
                 d.scale = clamp(getattr(self.s, "word_shift_scale", 1.0))
+        for d in (self.drift, self.drift_side, self.quick, self.quick_side, self.word_drift, self.pic_drift, *self.spread):
+            if d is not None:
+                d.shared = bool(getattr(self.s, "shared_beat", False))
         for d in [self.word_drift, self.pic_drift, *self.spread]:
             if d is not None:
                 d.clear = bool(getattr(self.s, "word_clear", False))
@@ -634,14 +637,18 @@ class App:
             # (and not the side drift's part: the side drift already avoids the middle one's)
             mbusy = busy + ([side_cur] if side_cur else [])
             mclear = lambda q: all(q[2] <= m[0] or q[0] >= m[2] or q[3] <= m[1] or q[1] >= m[3] for m in mbusy)
-            mparts = self.layout.parts if (self.drift.cur or not mbusy) else [q for q in self.layout.parts if mclear(q)]
+            # the lists of parts are read only by a shift that picks a new part in this very frame
+            # (PageDrift.update): made only then
+            due = lambda d, b: b in DRIFT_SIZES and d.cur is None and (d.next_at is None or now >= d.next_at)
+            mparts = self.layout.parts if (not mbusy or not due(self.drift, dblock)) else [
+                q for q in self.layout.parts if mclear(q)]
             rect, px = self.drift.update(now, dblock, mparts, focus)
             rect2, px2 = None, 0.0
             if getattr(s, "drift_sides", False):
                 # the side drift: same rules, parts away from where you work, never overlapping the
                 # middle drift's part (its own pick, so the middle drift runs exactly as before)
                 mid = self.drift.cur["rect"] if self.drift.cur else None
-                pool = [] if self.drift_side.cur else [     # (the parts are only read for a new pick)
+                pool = [] if not due(self.drift_side, dblock) else [
                     q for q in self.layout.parts + self.layout.side_parts
                     if (mid is None or q[2] <= mid[0] or q[0] >= mid[2] or q[3] <= mid[1] or q[1] >= mid[3])
                     and clear(q)]
@@ -659,9 +666,9 @@ class App:
             taken = [q for q in (rect, rect2) if q] + [d.cur["rect"] for d in (self.quick, self.quick_side, self.drift3)
                                                         if d is not None and d.cur]
             if self.quick_on:
-                r4, p4 = self.quick.update(now, sblock, [] if self.quick.cur else pref(free(taken)), focus)
+                r4, p4 = self.quick.update(now, sblock, pref(free(taken)) if due(self.quick, sblock) else [], focus)
                 taken += [r4] if r4 else []
-                r5, p5 = self.quick_side.update(now, sblock, [] if self.quick_side.cur else pref(free(taken)), focus)
+                r5, p5 = self.quick_side.update(now, sblock, pref(free(taken)) if due(self.quick_side, sblock) else [], focus)
                 taken += [r5] if r5 else []
                 self.quick_now = (r4, p4, r5, p5)
             if self.drift3 is not None:
@@ -675,7 +682,7 @@ class App:
                         self.drift3.next_at = nxt     # keeps the pace when it changes kind
                     # (the picture shift changes the whole photo: not while a slow drift holds part of it)
                     pool3 = (([box] if box and not any(overlap(box, m) for m in taken) else [])
-                             if self.drift3 is self.pic_drift else pref(free(taken)))
+                             if self.drift3 is self.pic_drift else pref(free(taken)) if due(self.drift3, sblock) else [])
                 else:
                     pool3 = []
                 r3, p3 = self.drift3.update(now, sblock, pool3, focus)
@@ -691,7 +698,7 @@ class App:
             self.spread_now = []
             for d in spread:
                 d.blocked = taken            # (picture patches ignore the parts list: see _pick_picture)
-                rs, ps = d.update(now, sblock, [] if d.cur else free(taken), focus)
+                rs, ps = d.update(now, sblock, free(taken) if due(d, sblock) else [], focus)
                 if rs and d.cur and d.cur["born"] == now:
                     d.started = getattr(d, "started", 0) + 1
                 if rs:
@@ -1334,8 +1341,10 @@ class App:
         """Depth and ink colour of an anchor dot, recomputed 10 times a second, not every frame:
         depth maps change at most ~15 times a second, and doing it every frame (15 depth
         look-ups per dot) took about a quarter of the drawing process's time."""
-        if now - a.disp_at >= 0.1:
-            a.disp_at = now
+        # (shared_beat: all dots at the same moment, every 3rd beat, instead of each at its own)
+        at = beat_no(now) // 3 if getattr(self.s, "shared_beat", False) else None
+        if (now - a.disp_at >= 0.1) if at is None else (at != a.disp_at):
+            a.disp_at = now if at is None else at
             a.disp = self.anchor_disparity(a)
             sm = self.small
             bg = sm[min(a.y // 2, sm.shape[0] - 1), min(a.x // 2, sm.shape[1] - 1)].mean() / 255.0 \
@@ -1711,8 +1720,9 @@ class App:
                                            smooth01(self.sparse_lv) if soft else (1.0 if s.sparse else 0.0))
             # what goes on top of it, in drawing order: (Renderer method, arguments)
             over = []
+            t_dots = beat(now) if getattr(s, "shared_beat", False) else now     # dots fade on the shared beat
             for an in self.anchors:
-                al = an.alpha(now)
+                al = an.alpha(t_dots)
                 if al <= 0:
                     continue
                 disp, rgb = self.anchor_look(an, now)

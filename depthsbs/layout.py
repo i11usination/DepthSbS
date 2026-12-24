@@ -24,7 +24,7 @@ class InkGuide:
     or exactly on a drawn edge. snap() slides each edge of a box to the nearest cleanest cut
     within R px (outward or inward), never past the window the box belongs to."""
 
-    K = 2            # half-res px on each side of a cut that must be free of ink (= 4 screen px)
+    # (2 half-res px on each side of a cut must be free of ink, = 4 screen px)
     R = 32           # how far an edge may move (half-res px = 64 screen px)
     THR = 0.08       # brightness step (0..1) between neighbouring pixels that counts as ink
 
@@ -39,20 +39,6 @@ class InkGuide:
         # answer, so a still page costs a lookup per box instead of four searches (audit
         # the searches were ~20 of 24 ms per layer map on a busy page)
         self.cache = {}
-
-    @staticmethod
-    def _dirty(edges, ks):
-        """edges: (n, m+1) bool, ink transitions at each cut position. For each k in ks returns
-        (n, m+1) bool: any transition within k of the cut, not counting a drawn edge exactly
-        at the cut. One running count serves every k."""
-        n, m1 = edges.shape
-        p = max(ks)
-        # running count, padded by p on both sides so each window is a plain slice
-        sp = np.empty((n, m1 + 1 + 2 * p), np.int16)
-        sp[:, :p + 1] = 0
-        np.cumsum(edges, axis=1, dtype=np.int16, out=sp[:, p + 1:p + 1 + m1])
-        sp[:, p + 1 + m1:] = sp[:, p + m1:p + m1 + 1]
-        return [(sp[:, p + k + 1:p + k + 1 + m1] - sp[:, p - k:p - k + m1] - edges) > 0 for k in ks]
 
     def update(self, rgb_half, pictures=None):
         # a still screen needs no new check: compare a sparse sample of the frame (~0.1 ms).
@@ -83,46 +69,66 @@ class InkGuide:
         self._fp = fp
         self._full_at = now
         self.cache = {}
-        # brightness in 0..255 (green-weighted, integer: much faster than a float mean)
-        g =(rgb_half[..., 0].astype(np.int16) + 2 * rgb_half[..., 1] + rgb_half[..., 2]) >> 2
+        # brightness in 0..255 (green-weighted, whole numbers), one byte a pixel: from here on the
+        # processor handles 32 pixels at a time (a third of the time, the same numbers)
+        g = rgb_half[..., 0].astype(np.int16)
+        g += 2 * rgb_half[..., 1]
+        g += rgb_half[..., 2]
+        g >>= 2
+        g = g.astype(np.uint8)
         H, W = g.shape
         thr = int(self.THR * 255)
         ev = np.zeros((H, W + 1), bool)
-        np.greater(np.abs(np.diff(g, axis=1)), thr, out=ev[:, 1:W])  # transition between column c-1 and c
+        p, q = g[:, 1:], g[:, :-1]
+        np.greater(np.maximum(p, q) - np.minimum(p, q), thr, out=ev[:, 1:W])  # transition between column c-1 and c
         eh = np.zeros((H + 1, W), bool)
-        np.greater(np.abs(np.diff(g, axis=0)), thr, out=eh[1:H])     # transition between row r-1 and r
+        p, q = g[1:], g[:-1]
+        np.greater(np.maximum(p, q) - np.minimum(p, q), thr, out=eh[1:H])     # transition between row r-1 and r
+        # near: a transition within K (2) px of the cut, touch: within 1; not counting a drawn edge
+        # exactly at the cut
+        touch_v = np.zeros_like(ev)
+        touch_v[:, 1:] = ev[:, :-1]
+        touch_v[:, :-1] |= ev[:, 1:]
+        near_v = touch_v.copy()
+        near_v[:, 2:] |= ev[:, :-2]
+        near_v[:, :-2] |= ev[:, 2:]
+        touch_h = np.zeros_like(eh)
+        touch_h[1:] = eh[:-1]
+        touch_h[:-1] |= eh[1:]
+        near_h = touch_h.copy()
+        near_h[2:] |= eh[:-2]
+        near_h[:-2] |= eh[2:]
+        self.dirty_v = near_v                                    # (H, W+1)
+        self.dirty_h = near_h                                    # (H+1, W)
         # search cost: touching a letter (ink within 1 px) counts 4x more than just being near
         # one (within K), so in dense text (lines 3-4 px apart) the cut still lands in the gap
-        near_v, touch_v = self._dirty(ev, (self.K, 1))
-        near_h, touch_h = self._dirty(eh.T, (self.K, 1))
-        self.dirty_v = near_v                                    # (H, W+1)
-        self.dirty_h = near_h.T                                  # (H+1, W) (transposed views, no copies)
         # int16 is enough: at most 5 per cell, 960 cells per line (4800 < 32767)
-        wv = near_v.astype(np.int16)
-        wv[touch_v] += 4
-        wh = near_h.astype(np.int16)
-        wh[touch_h] += 4
-        self.cv = np.zeros((H + 1, W + 1), np.int16)
-        np.cumsum(wv, axis=0, dtype=np.int16, out=self.cv[1:])
+        wv = near_v.view(np.uint8) + 4 * touch_v.view(np.uint8)
+        wh = near_h.view(np.uint8) + 4 * touch_h.view(np.uint8)
+        cv = np.zeros((H + 1, W + 1), np.int16)
+        for i in range(H):
+            np.add(cv[i], wv[i], out=cv[i + 1])
+        self.cv = cv
         self.ch = np.zeros((H + 1, W + 1), np.int16)
-        np.cumsum(wh.T, axis=1, dtype=np.int16, out=self.ch[:, 1:])
+        np.cumsum(wh, axis=1, dtype=np.int16, out=self.ch[:, 1:])
 
-    def _best(self, cum_line, pos, lo_lim, hi_lim, prev):
-        """cum_line(c) -> dirty count of a cut at c. Pick the cleanest cut near pos."""
-        cands = np.arange(max(lo_lim, pos - self.R), min(hi_lim, pos + self.R) + 1)
-        if len(cands) == 0:
+    def _best(self, end, start, pos, lo_lim, hi_lim, prev):
+        """end, start: running dirty counts of all cuts at the edge's two ends (end - start = dirty
+        count of a cut there). Pick the cleanest cut near pos."""
+        lo, hi = max(lo_lim, pos - self.R), min(hi_lim, pos + self.R)
+        if hi < lo:
             return pos
-        cost = cum_line(cands)
-        here = int(cost[pos - cands[0]]) if cands[0] <= pos <= cands[-1] else None
-        if here == 0:
+        here = int(end[pos]) - int(start[pos]) if lo <= pos <= hi else None
+        if here == 0:                                            # (most calls: no list of cuts needed)
             return pos
+        cost = end[lo:hi + 1] - start[lo:hi + 1]
         best = int(cost.min())
-        if prev is not None and cands[0] <= prev <= cands[-1] and cost[prev - cands[0]] <= best:
+        if prev is not None and lo <= prev <= hi and cost[prev - lo] <= best:
             return prev                                          # still as good: don't move
         if here is not None and here <= best:
             return pos
-        pick = cands[cost == best]
-        return int(pick[np.argmin(np.abs(pick - pos))])          # nearest of the cleanest
+        pick = (cost == best).nonzero()[0]
+        return lo + int(pick[np.abs(pick - (pos - lo)).argmin()])   # nearest of the cleanest
 
     def snap(self, rect, bounds):
         """rect, bounds: (l, t, r, b) half-res, exclusive right/bottom. Returns the snapped rect."""
@@ -152,12 +158,10 @@ class InkGuide:
         prev = self.memo.get(rect)
         pl, pt, pr, pb = prev if prev else (None,) * 4
         bl, bt, br, bb = max(0, bl), max(0, bt), min(W, br), min(H, bb)
-        vcost = lambda c: cv[b, c] - cv[t, c]                    # dirty rows along a vertical cut
-        l2 = self._best(vcost, l, bl, max(bl, r - 2), pl)
-        r2 = self._best(vcost, r, min(br, l2 + 2), br, pr)
-        hcost = lambda rr: ch[rr, r2] - ch[rr, l2]               # dirty columns along a horizontal cut
-        t2 = self._best(hcost, t, bt, max(bt, b - 2), pt)
-        b2 = self._best(hcost, b, min(bb, t2 + 2), bb, pb)
+        l2 = self._best(cv[b], cv[t], l, bl, max(bl, r - 2), pl)        # dirty rows along a vertical cut
+        r2 = self._best(cv[b], cv[t], r, min(br, l2 + 2), br, pr)
+        t2 = self._best(ch[:, r2], ch[:, l2], t, bt, max(bt, b - 2), pt)    # dirty columns along a horizontal cut
+        b2 = self._best(ch[:, r2], ch[:, l2], b, min(bb, t2 + 2), bb, pb)
         out = (l2, t2, r2, b2)
         self.memo[rect] = out
         return out
@@ -670,6 +674,8 @@ class LayoutBuilder(threading.Thread):
         self.top_level = 0.0
         self.snaps = None              # where the next map sent lands at once (_landing)
         self.pic_off = {}              # media_guard: boxes kept off pictures, and when last
+        self.last_made_from = None     # what the last map was worked out from (_made_from)
+        self.guard_held = True         # a box in it was kept off a picture only for a while
         self.snap_lock = threading.Lock()
         self.last_frame = None         # newest half-size screen copy (page_read)
         self.page_cache = None         # page_read: (rect, signature, time, parts)
@@ -703,7 +709,7 @@ class LayoutBuilder(threading.Thread):
         cut = max(w // 4, (w - 480) // 2)
         if b - t < 48 or w - 2 * cut < 32:
             return
-        g = f[t:b, l + cut:r - cut:2, :3].astype(np.float32).mean(axis=2)
+        g = f[t:b, l + cut:r - cut:2, :3]          # (made grey only when it is compared)
         key = (hwnd, c)
         prev = getattr(self, "scroll_prev", None)
         self.scroll_prev = g
@@ -713,7 +719,12 @@ class LayoutBuilder(threading.Thread):
             return                                           # other window or size: start again
         if not self._scroll_possible((l + cut, t, r - cut, b)):
             return
-        sh = vertical_shift(prev, g)
+        if np.array_equal(prev, g):
+            return                                           # the same picture: no shift
+        was = getattr(self, "scroll_grey", None)             # (the strip it was made from, its grey)
+        old = was[1] if was is not None and was[0] is prev else prev.astype(np.float32).mean(axis=2)
+        self.scroll_grey = (g, g.astype(np.float32).mean(axis=2))
+        sh = vertical_shift(old, self.scroll_grey[1])
         if sh:
             self.scroll_total = getattr(self, "scroll_total", 0) + sh * SCALE
             self.scrolled = True
@@ -788,6 +799,7 @@ class LayoutBuilder(threading.Thread):
             # a playing video changes the picture map with every look; a box inside it that was
             # kept off must not flash up for one look (audit: a control bar did, 2 looks in 60)
             if now - self.pic_off[rect] < self.PIC_HOLD_S:
+                self.guard_held = True          # (this answer ends with time alone: see _unchanged)
                 return False
             del self.pic_off[rect]
         return ok
@@ -898,6 +910,41 @@ class LayoutBuilder(threading.Thread):
             return [(rect, d)] + [(pr, d + lv) for pr, lv in parts]
         return [(pr, d + lv) for pr, lv in parts]
 
+    def _made_from(self, wins, fg):
+        """Everything the map is worked out from (besides the screen copy, which counts through the ink
+        check's answers and, for a page read from the picture, not at all here: see _unchanged)."""
+        s, sc = self.s, self.scanner
+        tree, (lt, leaves) = sc.tree, getattr(sc, "leaf_big", ([], set()))
+        return {"settings": {k: v for k, v in vars(s).items() if k != "media_rects"}, "windows": wins, "front": fg,
+                "scroll": getattr(self, "scroll_total", 0), "ink": self.ink_ready, "frame": self.last_frame is None,
+                "tree": tree, "leaves": (lt is tree, leaves), "hover": sc.hover, "focus": sc.focus,
+                "local": self.local.result if self.local is not None else None,
+                "side": self.side.result if self.side is not None else None,
+                "cuts": self.ink.cache, "pictures": getattr(s, "media_rects", None)}
+
+    def _unchanged(self, new):
+        """True: this map would be the last one again (on a still page the same map would be
+        worked out 8-10 times a second). Never while the page scrolls, while a box is held off a picture
+        for a while (_media_ok), or while the page's parts are read from the picture (_page_parts)."""
+        old = self.last_made_from
+        if old is None or self.scrolled or self.measure or self.guard_held or self.page_cache is not None:
+            return False
+        if new["cuts"] is not old["cuts"]:                  # (a new dict with every new look for ink)
+            return False
+        p, q = old["pictures"], new["pictures"]
+        if p is not q and (self.pic_off or not isinstance(p, np.ndarray) or not np.array_equal(p, q)):
+            return False                                    # (pic_off: when a box was last kept off counts)
+        for k, v in new.items():
+            if k not in ("cuts", "pictures") and v is not old[k] and v != old[k]:
+                return False
+        seen = getattr(self, "scroll_seen", None) or {}
+        now = [n for n in ("tree", "local", "side", "hover") if n in seen and seen[n][0] is not new[n]]
+        if any(seen[n][1] != new["scroll"] for n in now):
+            return False                                    # the same boxes again, but the old ones were moved along
+        for n in now:
+            self._scroll_since(n, new[n])                   # new scans count from this scroll position on
+        return True
+
     def build(self):
         s = self.s
         now = time.perf_counter()
@@ -932,6 +979,10 @@ class LayoutBuilder(threading.Thread):
             frect = next((r_ for h_, r_, _ in shown if h_ == fg), None)
             if frect is not None:
                 self._track_scroll(fg, frect)
+        made_from = self._made_from(wins, fg)
+        if self._unchanged(made_from):
+            return
+        self.guard_held = False
         layers = [("desktop", 0.0)]
         self.n_guarded = 0   # boxes skipped by media_guard in this map (log)
         parts = []        # page parts that can drift (drift.py), screen px
@@ -1032,6 +1083,7 @@ class LayoutBuilder(threading.Thread):
         if self.measure:
             self.cut_report = self.ink.report(m)
         self.parts = parts
+        self.last_made_from = made_from
         if side_parts != self.side_parts:
             self.side_parts = side_parts
             self.side_ver += 1

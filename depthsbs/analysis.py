@@ -7,6 +7,8 @@ import os
 import queue
 import threading
 import time
+import weakref
+from collections import deque
 
 import numpy as np
 
@@ -191,6 +193,7 @@ class Analyzer(threading.Thread):
         self.keep_cap = 99    # ai_keep_sizes, lowered when the graphics card has little memory
         self._wanted = queue.Queue()
         self._asked = set()
+        self._ai_times = weakref.WeakKeyDictionary()   # session -> its last run times, s (_run_model)
         self._fresh = None    # the last AI map as published, its picture (brightness), rect, picture
         self._still_since = None
         self._sharp_done = False
@@ -572,7 +575,45 @@ class Analyzer(threading.Thread):
         else:
             x = np.ascontiguousarray(((rgb - MEAN) / STD).transpose(2, 0, 1)[None].astype(dt))
         with self._gpu:
-            return sess.run(None, {name: x})[0][0].astype(np.float32)
+            return self._run_model(sess, name, x)[0].astype(np.float32)
+
+    AI_NAP = 0.85        # share of the quickest of the last runs that is slept through
+
+    def _run_model(self, sess, name, x):
+        """sess.run(None, {name: x})[0], bit for bit, without keeping a processor core busy.
+        run() asks the graphics card "done yet?" without a pause until the depth map is there (~31 of
+        the 36 ms of a run; DirectML has no switch for it). Here the job is handed over with its
+        result left on the card (returns in ~0.3 ms), this thread sleeps through most of the time the
+        last runs took, and only the rest is waited for in the plain way. The map arrives when it
+        would with run(). Not on DirectML, or refused by the driver: plain run()."""
+        times = self._ai_times.get(sess)
+        if times is None:
+            dml = hasattr(sess, "io_binding") and "DmlExecutionProvider" in sess.get_providers()
+            times = self._ai_times[sess] = deque(maxlen=4) if dml else False
+        if times is False:                         # not on the graphics card (or a stand-in in tests)
+            return sess.run(None, {name: x})[0]
+        t0 = time.perf_counter()
+        try:
+            io = sess.io_binding()
+            io.bind_cpu_input(name, x)
+            io.bind_output(sess.get_outputs()[0].name, "dml", 0)
+            sess.run_with_iobinding(io)
+        except Exception:                          # this driver can't: the plain way from now on
+            self._ai_times[sess] = False
+            return sess.run(None, {name: x})[0]
+        nap = self.AI_NAP * min(times) - (time.perf_counter() - t0) if times else 0.0
+        if nap > 0.001:
+            time.sleep(nap)
+        t1 = time.perf_counter()
+        try:
+            out = io.copy_outputs_to_cpu()[0]
+        except Exception:
+            self._ai_times[sess] = False
+            return sess.run(None, {name: x})[0]
+        t2 = time.perf_counter()
+        # it was done before the sleep ended: how long it really took is unknown, sleep less next time
+        times.append((t1 - t0) * self.AI_NAP if nap > 0.001 and t2 - t1 < 0.0008 else t2 - t0)
+        return out
 
     def _follow(self, frame):
         """ai_follow_motion: between AI updates, move the last AI map with the picture."""
@@ -637,9 +678,10 @@ class Analyzer(threading.Thread):
         rgb = self._crop(frame, fr["rect"], W2, H2)
         d = self._infer(got, rgb)
         shown = self.ai if self.ai is not None and self.ai.shape == (h, w) else fr["map"]
-        base = motion._weights(H2, h, H2 / h) @ shown @ motion._weights(W2, w, W2 / w).T   # bilinear
-        A = np.stack([d[::4, ::4].ravel(), np.ones(d[::4, ::4].size, np.float32)], 1)
-        k = np.linalg.lstsq(A, base[::4, ::4].ravel(), rcond=None)[0]
+        with motion.all_threads():       # (the last bit of these sums depends on how they are shared out)
+            base = motion._weights(H2, h, H2 / h) @ shown @ motion._weights(W2, w, W2 / w).T   # bilinear
+            A = np.stack([d[::4, ::4].ravel(), np.ones(d[::4, ::4].size, np.float32)], 1)
+            k = np.linalg.lstsq(A, base[::4, ::4].ravel(), rcond=None)[0]
         sharp = np.clip(d * k[0] + k[1], 0.0, 1.0).astype(np.float32)
         self._fade = (base.astype(np.float32), sharp, now, (rgb * 255.0 + 0.5).astype(np.uint8))
         self.sharpened += 1
@@ -743,6 +785,7 @@ class Analyzer(threading.Thread):
 
     # ------------------------------------------------------------ loop
     def run(self):
+        motion.one_thread()
         t = time.perf_counter()
         try:
             self._load_model()

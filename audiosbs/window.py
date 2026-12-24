@@ -2,7 +2,9 @@
 test and the listening record. Same layout as the DepthSbS window."""
 import csv
 import ctypes
+import queue
 import sys
+import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
@@ -12,7 +14,7 @@ from . import levels as ghost_levels
 STRESSOR_INFO = [
     ("room", "Room", "the hiss in the two ears becomes partly independent, like a roomy space"),
     ("place", "Place", "the tune sits to one side and glides between two positions"),
-    ("sep", "Separation", "the bass line moves away from the melody"),
+    ("sep", "Separation", "the bass sits on one side, the melody on the other"),
 ]
 KEY_INFO = [("break", "Space", "I heard a break (gap test)"),
             ("vol_up", "Up", "Volume trim up 2 dB"),
@@ -82,7 +84,9 @@ HELP = {
         "When\n"
         "Before your first sessions, then every few weeks. Each limit is the middle of your 3 "
         "newest tests, so one tired or lucky test changes little. A test that went wrong can be removed in "
-        "the Progress tab."),
+        "the Progress tab.\n"
+        "Separation works differently since version 1.1: take its test again. Older Separation tests count only "
+        "until the first new one."),
     "gap": (
         "Gap test",
         "What it is for\n"
@@ -98,7 +102,8 @@ HELP = {
         "Start ghost mode and play music you like, then press Gap test. Listen as usual and press Space (or "
         "'I heard a break') whenever you hear a break. The breaks get longer while you miss them and shorter when "
         "you hear them, and settle where you notice about 1 in 5. Some moments have no break at all; pressing on "
-        "too many of those cancels the test. It ends by itself after a few minutes."),
+        "too many of those cancels the test. While no music plays the test waits. It ends by itself after a few "
+        "minutes."),
     "ghost": (
         "Ghost mode",
         "Play your own music as usual (any player, browser or app). AudioSbS turns it into ghost music: each "
@@ -118,7 +123,8 @@ HELP = {
         "Room: the hiss in the two ears becomes partly different, like a roomy space, so the song is harder "
         "to pull out.\n"
         "Place: the tune sits to one side and glides between two positions, which move closer together.\n"
-        "Separation: the bass line moves away from the melody, then back toward it.\n\n"
+        "Separation: the bass sits on one side, the melody on the other; both move toward the middle, so they get "
+        "harder to keep apart.\n\n"
         "Each mode has levels 0 to 8. Every hour of listening in that mode moves it up one level; level 8 is "
         "your limit from the calibration test (standard starting values until you take it). Gap mode adds "
         "short breaks in the song during Room and Separation."),
@@ -162,6 +168,9 @@ class AudioSbSWindow:
         self.root.title("AudioSbS")
         self.root.geometry("800x640")
         self.live = None
+        self.left = []                             # stopped sessions whose last minutes couldn't be saved yet
+        self.said = queue.Queue()                  # messages from the sound threads
+        paths.after_update()
         self.s = paths.settings()
         self.vars, self.dirty, self.ready = {}, set(), False
         self.order = [m for m in self.s["plan_order"]] + [m for m, _, _ in STRESSOR_INFO if m not in self.s["plan_order"]]
@@ -191,6 +200,7 @@ class AudioSbSWindow:
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
         self.root.after(200, lambda: setattr(self, "ready", True))
         self.root.after(1000, self.tick)
+        self.root.after(200, self.show_said)
         if self.s["start_on_open"]:
             self.root.after(400, self.start)
 
@@ -350,18 +360,23 @@ class AudioSbSWindow:
     def build_sound(self):
         f = self.tabs["sound"]
         ttk.Label(f, text="Earphones").grid(row=0, column=0, sticky="w")
-        try:
-            self.outs = audio_io.outputs()
-        except Exception:
-            self.outs = []
-        self.dev = ttk.Combobox(f, values=[n for _, n, _ in self.outs], state="readonly", width=50)
-        self.dev.set(self.s["output"] if any(n == self.s["output"] for _, n, _ in self.outs) else "")
+        self.dev = ttk.Combobox(f, state="readonly", width=50)
+        self.list_outputs()
         self.dev.bind("<<ComboboxSelected>>", lambda e: self.mark("output"))
         self.dev.grid(row=0, column=1, columnspan=2, sticky="w", padx=8)
         cable = audio_io.find_cable_input() if self.outs else None
         ttk.Label(f, text="VB-CABLE: " + ("found" if cable else "NOT found (see the Start tab)"),
                   foreground="#555").grid(row=1, column=0, columnspan=3, sticky="w", pady=(2, 6))
         self.rows("sound", ROWS["sound"], start=2)
+
+    def list_outputs(self):
+        try:
+            self.outs = audio_io.outputs()
+        except Exception:
+            self.outs = []
+        self.dev.config(values=[n for _, n, _ in self.outs])
+        if "output" not in self.dirty:
+            self.dev.set(self.s["output"] if any(n == self.s["output"] for _, n, _ in self.outs) else "")
 
     def build_difficulty(self):
         f = self.tabs["difficulty"]
@@ -418,19 +433,27 @@ class AudioSbSWindow:
 
     def fill_progress(self):
         ghost_levels.MINUTES_PER_LEVEL = max(1.0, float(self.s["minutes_per_level"]))
-        mins = ghost_levels.total_minutes(None)
-        lim, src = ghost_levels.limits(None)
+        try:
+            mins = ghost_levels.total_minutes(None)
+            lim, src = ghost_levels.limits(None)
+            tests = ghost_levels.own_tests()
+        except OSError:
+            self.write_progress(["Another program has your progress files open. Close it and press Refresh."])
+            return
         lines = ["Listening per mode:"]
         for m, lab, _ in STRESSOR_INFO:
             lines.append("  %-11s %6.1f h   level %d of %d   limit %.2f (%s)" % (
                 lab, mins.get(m, 0.0) / 60.0, ghost_levels.level(mins, m), ghost_levels.MAX_LEVEL, lim[m], src[m]))
         lines.append("  %-11s %6.1f h" % ("Gap mode", mins.get("gap", 0.0) / 60.0))
         self.test_list.delete(0, "end")
-        for t in ghost_levels.own_tests():
+        for t in tests:
             res = ", ".join("%s %.3f" % (k, v.get("threshold") or 0) for k, v in (t.get("results") or {}).items())
             self.test_list.insert("end", "%s  %s" % (t.get("date", "")[:16], res))
         if self.test_list.size() == 0:
             self.test_list.insert("end", "none yet")
+        self.write_progress(lines)
+
+    def write_progress(self, lines):
         self.progress.config(state="normal")
         self.progress.delete("1.0", "end")
         self.progress.insert("end", "\n".join(lines))
@@ -438,7 +461,10 @@ class AudioSbSWindow:
 
     def remove_test(self):
         sel = self.test_list.curselection()
-        tests = ghost_levels.own_tests()
+        try:
+            tests = ghost_levels.own_tests()
+        except OSError:
+            tests = []
         if not sel or not tests:
             messagebox.showinfo("AudioSbS", "Select a test in the list first.", parent=self.root)
             return
@@ -451,17 +477,19 @@ class AudioSbSWindow:
                 "Your limits are worked out again from the remaining tests (starting values if none).")),
                 parent=self.root):
             return
-        ghost_levels.remove_test(i)
-        if gap:                                   # the edge only ever lifts the ramp: start it anew
-            from .live import RAMP_FILE
-            try:
-                import os
-                os.remove(RAMP_FILE)
-            except OSError:
-                pass
+        try:
+            ghost_levels.remove_test(i)
+            if gap:                               # the edge only ever lifts the ramp: start it anew
+                from .live import RAMP_FILE
+                paths.remove(RAMP_FILE)
+        except OSError:
+            messagebox.showinfo("AudioSbS", "Another program has your progress files open. Close it and try again.",
+                                parent=self.root)
+            return
         if self.live is not None:
             try:
-                self.live.apply_gap_level()
+                if gap:
+                    self.live.restart_ramp()
                 self.live.apply_levels()               # limits from the remaining tests
             except Exception:
                 pass
@@ -504,14 +532,31 @@ class AudioSbSWindow:
         self.s = paths.save_settings(ch)
         self.dirty.clear()
         self.show_back()
-        self.status.config(text="Saved" + (", ghost mode restarted" if running and ch else ""))
+        self.status.config(text="Another program has the settings open; saved later" if paths.unsaved else
+                           "Saved" + (", ghost mode restarted" if running and ch else ""))
         if running and ch:
             self.start()
         return True
 
     # ------------------------------------------------------------ ghost mode
     def say(self, text):
-        self.root.after(0, lambda: self.msg.config(text=text))
+        """A message for the user, from any thread. The sound threads never wait for the window."""
+        if threading.current_thread() is threading.main_thread():
+            self.msg.config(text=text)
+        else:
+            self.said.put(text)
+
+    def show_said(self):
+        while not self.said.empty():
+            self.msg.config(text=self.said.get())
+        self.root.after(200, self.show_said)
+
+    def show_notes(self):
+        """A damaged file was found: say what happened."""
+        text = "\n\n".join(paths.notes)
+        paths.notes.clear()
+        messagebox.showinfo("AudioSbS", text, parent=self.root)
+        self.fill_progress()
 
     def start(self):
         if self.live is not None:
@@ -524,19 +569,22 @@ class AudioSbSWindow:
             self.live.start()
         except SetupError as e:
             self.live = None
+            self.list_outputs()                    # the device list may have been read again
             messagebox.showinfo("AudioSbS", str(e))
             return
         except Exception as e:
             self.live = None
             messagebox.showerror("AudioSbS", "Could not start ghost mode:\n%s" % e)
             return
+        self.list_outputs()
         self.start_button.config(text="Stop ghost mode")
         if self.live.cable_note:
             self.say(self.live.cable_note)
 
     def stop(self):
         if self.live is not None:
-            self.live.stop()
+            if not self.live.stop():
+                self.left.append(self.live)        # its last minutes are not on disk yet: tick() tries again
             self.live = None
         self.start_button.config(text="Start ghost mode")
         self.state_label.config(text="Ghost mode is off")
@@ -635,6 +683,8 @@ class AudioSbSWindow:
                 d = lv.status()
                 lvl = "" if d["level"] is None else " level %d" % d["level"]
                 self.state_label.config(text=(
+                    "Ghost mode waits: no sound gets through to '%s'.\nListening time is not counted. It goes on by "
+                    "itself when the earphones are back." % lv.out_name if d["lost"] else
                     "Ghost mode is on: %s%s   |   %s\n"
                     "Windows volume %.0f dB, trim %+.0f dB   |   delay %s   |   load %.0f%%   |   glitches %d%s" % (
                         d["state"] if d["mode"] == "-" else "%s, %s" % (d["state"], d["mode"]), lvl, d["next"],
@@ -648,6 +698,10 @@ class AudioSbSWindow:
         self.ticks = getattr(self, "ticks", 0) + 1
         if self.ticks % 5 == 0:
             self.show_tests()
+        if self.left and self.ticks % 30 == 0:
+            self.left = [s for s in self.left if not s.bank()]
+        if paths.notes:
+            self.root.after(0, self.show_notes)
         self.root.after(1000, self.tick)
 
     def calibrate(self):
@@ -663,6 +717,15 @@ class AudioSbSWindow:
         if self.dirty and messagebox.askyesno("AudioSbS", "Save your changes?"):
             self.save()
         self.stop()
+        while self.left or paths.unsaved:
+            self.left = [s for s in self.left if not s.bank()]
+            if paths.unsaved:
+                paths.save_settings({})
+            if (self.left or paths.unsaved) and not messagebox.askretrycancel(
+                    "AudioSbS", "Another program has AudioSbS's files open, so your last listening minutes or settings "
+                    "are not saved yet.\n\nClose that program and press Retry. Cancel closes without saving them.",
+                    parent=self.root):
+                break
         self.root.destroy()
 
     def run(self):

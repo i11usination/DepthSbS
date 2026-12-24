@@ -14,9 +14,10 @@ Stressors (one rotates in at a time during ghost listening; the app sets their s
          x_base and x_base / room_r (the space "breathes"). The ghost turn applies to the shared part.
   place  the ghost gets a side: PSI = +/-(PSI0 -/+ d/2); it holds a position, glides to the other one
          (d apart), holds, glides back; it changes side every 4 cycles. Small d = hard.
-  sep    two ghosts: everything but the bass at PSI0 on one side; the bass note and its overtones
-         (harmonic sieve) at PSI0 - d, so at the easy end (d = pi) the bass sits on the OTHER side.
-         The pair switches sides every 64 s. Small d = hard (the bass moves toward the melody).
+  sep    two ghosts: the bass at -d/2 on one side, everything else at +d/2 on the other. Bass = the bass
+         note and its overtones (harmonic sieve) plus all below BASS_LOW. The pair switches sides every
+         64 s. Small d = hard (both move toward the middle); never below SEP_MIN, because at 0 the ears
+         match and there is no ghost.
   speed  (background, all modes) the ghost wobbles side to side: PSI + SPEED_AMP * sin(2 pi r t), the
          same strength throughout. High rate r = hard (the two-ear system is slow by nature: a fast
          wobble blurs into width).
@@ -50,6 +51,9 @@ PSI0 = 0.5 * math.pi           # centre of the sided ghost positions (clearly to
 PSI_MAX = 0.8 * math.pi        # beyond ~0.8 pi a sided image turns ambiguous, so positions stay inside
 D_MAX = 0.6 * math.pi          # place: largest gap between two positions (keeps both in 0.2 pi .. 0.8 pi)
 SEP_MAX = math.pi              # sep: largest bass-melody gap (bass at -PSI0, melody at +PSI0)
+SEP_MIN = 0.4 * math.pi        # sep: smallest gap (nearer the middle both ghosts get faint)
+BASS_TOP = 120.0               # bass note is searched from 40 Hz up to here (higher: chords and voices win)
+BASS_LOW = 150.0               # everything up to here always goes with the bass
 PSI_RATE = math.pi / 2.0       # ghost angle glides at most this much per second (no jumps at switches)
 ROOM_RATE = 0.5                # coherence changes at most this much per second
 PLACE_CYCLE = 16.0             # hold 6 s, glide 2 s, hold 6 s, glide 2 s
@@ -131,11 +135,12 @@ class GhostEngine:
         self.ramp = np.arange(BLOCK, dtype=np.float64) / BLOCK
         self.ramp1 = np.linspace(0.0, 1.0, BLOCK)
         # harmonic sieve for the bass ghost: F0 candidates 40-250 Hz in 2 Hz steps, harmonics 1-6
-        self.f0s = np.arange(40.0, 250.0 + 1e-9, 2.0)
+        self.f0s = np.arange(40.0, BASS_TOP + 1e-9, 2.0)
         self.hbin = np.floor(np.outer(self.f0s, np.arange(1, 7)) / self.df + 0.5).astype(int)   # (F0, h)
         self.hwt = 1.0 / np.sqrt(np.arange(1, 7))
         self.f0_idx = -1
         self.bass = np.zeros(self.K, bool)
+        self.k_low = int(BASS_LOW / self.df) + 1
         self.loud = -60.0
         self.p_in = LEVEL ** 2
         self.gain = 1.0
@@ -155,6 +160,7 @@ class GhostEngine:
         # volume: Windows slider and the trim; 1.0 / 0 dB in tests
         self.vol_db = 0.0
         self.win_gain = 1.0
+        self.sound = False                 # music in the last block? (the gap test waits while there is none)
         self.win_prev = 1.0
         self.vol = 1.0
         self.wg_last = 1.0
@@ -303,13 +309,13 @@ class GhostEngine:
                 p = pb1 + (pa2 - pb1) * smooth((u - 14.0) / 2.0)
             a = b = p
         elif mode == "sep":
-            d = min(self.sep_d, SEP_MAX)
+            d = max(SEP_MIN, min(self.sep_d, SEP_MAX))
             c = int(ts // SEP_SIDE)
             u = ts - SEP_SIDE * c
             s1 = 1.0 if c % 2 == 0 else -1.0
             k = smooth((u - (SEP_SIDE - 2.0)) / 2.0) if u > SEP_SIDE - 2.0 else 0.0
             s = s1 * (1.0 - 2.0 * k)                              # glides to the other side at the end
-            a, b = s * (PSI0 - d), s * PSI0                      # a = bass, b = the rest
+            a, b = -s * d / 2, s * d / 2                         # a = bass, b = the rest
         if mode in ("place", "sep"):
             a = max(-PSI_MAX, min(PSI_MAX, a))
             b = max(-PSI_MAX, min(PSI_MAX, b))
@@ -319,7 +325,7 @@ class GhostEngine:
         return mode, a, b, x, m
 
     def _bass_bins(self, peak):
-        """Bins of the strongest bass note and its overtones (h = 1..6), by a harmonic sieve."""
+        """Bins of the strongest bass note and its overtones (h = 1..6), by a harmonic sieve, and all low bins."""
         pk = np.concatenate([peak, [0.0]])
         hb = np.minimum(self.hbin, self.K)
         score = (pk[hb] * self.hwt).sum(axis=1)
@@ -329,6 +335,7 @@ class GhostEngine:
         elif self.f0_idx < 0 or score[best] > 1.25 * score[self.f0_idx]:
             self.f0_idx = best                                    # hysteresis: no flicker between candidates
         self.bass[:] = False
+        self.bass[:self.k_low] = True
         if self.f0_idx >= 0:
             for kb in self.hbin[self.f0_idx]:
                 lo, hi = max(0, kb - 1), min(self.K, kb + 2)
@@ -343,7 +350,8 @@ class GhostEngine:
         B, n, fs = BLOCK, NFFT, self.fs
         wg = self.win_gain
         raw = x
-        x = x / wg if wg > 1e-3 else np.zeros_like(x)
+        if wg <= 1e-3:                                     # muted. Otherwise the cable carries the song at full
+            x = np.zeros_like(x)                           # level whatever the slider says: it is applied at the end
         mono_blk = x.mean(axis=1)
         pw = float(np.mean(mono_blk ** 2))
         muted = wg <= 1e-3
@@ -353,7 +361,8 @@ class GhostEngine:
                 self.p_in = self.p_hist[0]
                 self.p_hist.clear()
         self.wg_last = wg
-        sound = (not muted) and 10 * math.log10(pw + 1e-20) > SILENT_DB
+        sound = (not muted) and 10 * math.log10(pw / (wg * wg) + 1e-20) > SILENT_DB
+        self.sound = sound
         level_ok = False
         if self.force is not None:
             self.state = "ghost"
@@ -490,7 +499,7 @@ class GhostEngine:
         self.p_hist.append(self.p_in)
         if len(self.p_hist) > 13:
             self.p_hist.pop(0)
-        g_target = min(10.0, max(0.1, LEVEL / math.sqrt(self.p_in + 1e-12)))
+        g_target = min(10.0 / max(wg, 1e-3), max(0.1, LEVEL / math.sqrt(self.p_in + 1e-12)))
         g_new = self.gain + 0.1 * (g_target - self.gain)
         if self.t - self.song_start < B and level_ok:
             g_new = g_target
@@ -509,7 +518,7 @@ class GhostEngine:
         gain = self.gain + (g_new - self.gain) * r
         wramp = (self.win_prev + (wg - self.win_prev) * self.ramp1)[:, None]
         y = (np.cos(mix * np.pi / 2) * hamp * self.hiss_scale * ghost * wramp
-             + np.sin(mix * np.pi / 2) * gain * real)
+             + np.sin(mix * np.pi / 2) * gain * real * wramp)
         pk = float(np.max(np.abs(y))) / (wg if (wg > 1e-3 and self.vol_hold == 0) else 1.0)
         lim_target = min(1.0, 0.97 / pk) if pk > 0 else 1.0
         lim_new = lim_target if lim_target < self.limit else self.limit + 0.01 * (1.0 - self.limit)

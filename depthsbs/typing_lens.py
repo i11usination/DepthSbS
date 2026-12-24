@@ -16,7 +16,10 @@ import threading
 import time
 from ctypes import wintypes
 
+from . import winapi
+
 user32 = ctypes.windll.user32
+kernel32 = ctypes.windll.kernel32
 
 # keys that count as typing / moving the text cursor (letters, digits, space, editing,
 # punctuation, numpad, arrows, Home/End); shortcuts with Ctrl or Win held don't count
@@ -220,9 +223,21 @@ class TypingWatcher(threading.Thread):
         self.focus_rect = None     # set by the main process from the element scanner
         self.msaa = None
         self.front = ""            # front window title when the text cursor was last looked for (log only)
+        self._quiet = None         # the time of the last input, once the keys were looked at well after it: none down
 
     def _typed(self):
         """2: a typed character (may open the lens), 1: another typing key (keeps it open), 0: none."""
+        # no input at all since the keys were last looked at, and none was down: nothing can have
+        # changed (asking Windows about 75 keys 30 times a second takes 2% of a core)
+        last = winapi.last_input_tick()
+        if last is not None and last == self._quiet:
+            return 0
+        settled = last is not None and (kernel32.GetTickCount() - last) & 0xFFFFFFFF > 100
+        hit = self._look_at_keys()
+        self._quiet = last if settled and not hit else None
+        return hit
+
+    def _look_at_keys(self):
         hit = 0
         for vk in TYPING_VKS:
             if user32.GetAsyncKeyState(vk) & 0x8001:   # down now, or pressed since last check

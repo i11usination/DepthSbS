@@ -48,8 +48,8 @@ class Settings:
     focus_lift_px: float = 0.5       # extra lift for the focused element (where you type)
     # AI depth for photos and video
     ai_scope: str = "media"          # media | everything | off
-    # AI depth updates per second, at most. Uncapped (~13/s) the graphics card heated a
-    # laptop until Windows throttled the CPU to ~0.55 GHz and everything turned choppy.
+    # AI depth updates per second, at most. Uncapped (~13/s) the graphics card can heat a
+    # laptop until Windows slows the processor down and everything turns choppy.
     ai_max_rate: float = 8.0
     ai_range_px: float = 6.0         # total front-to-back depth range inside media, screen px (locked: no key)
     ai_input: tuple = (448, 252)     # model input size (w, h); multiples of 14
@@ -149,6 +149,8 @@ class Settings:
     anchor_count: int = 6
     anchor_offset_px: float = 1.5
     anchor_opacity: float = 0.35
+    shared_beat: bool = True         # anchor marks and all shifts take their steps at the same 30 moments a
+                                     # second, so one redraw serves them all (drift.beat)
     # HUD
     hud: bool = True
     hud_seconds: float = 3.0

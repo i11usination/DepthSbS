@@ -78,13 +78,30 @@ SPACE_SHARE = 0.24     # full size: a gap of this share of the line height or mo
 GROUP = (1, 4)         # words per word shift, drawn at random each time
 
 
+_MEANS = np.arange(766) / 3.0       # the mean of r, g, b for each possible sum
+
+
+def _ink(img):
+    """Where the picture is clearly darker or lighter than its usual brightness: |mean of r, g, b -
+    the median of those means| > INK. The sums are whole numbers, so the test is done once per
+    possible sum and looked up (a third of the time; the same answers)."""
+    s = img[:, :, 0].astype(np.uint16)
+    s += img[:, :, 1]
+    s += img[:, :, 2]
+    f = s.flatten()
+    n = f.size
+    f.partition(((n - 1) // 2, n // 2))
+    lo, hi = _MEANS[f[(n - 1) // 2]], _MEANS[f[n // 2]]
+    med = lo if n % 2 else np.mean([lo, hi])            # (as np.median does it)
+    return (np.abs(_MEANS - med) > INK)[s]
+
+
 def find_lines(img, rect):
     """Lines of word boxes (full screen px) in a full-size RGB copy of rect; each line is a list
     of (l, t, r, b), left to right. Lines and words cut by the copy's edge are left out."""
     if img is None or img.shape[0] < 8 or img.shape[1] < 8:
         return []
-    g = img[:, :, :3].astype(np.int16).mean(axis=2)
-    ink = np.abs(g - np.median(g)) > INK
+    ink = _ink(img)
     rows = ink.any(axis=1)
     out = []
     y, n_rows = 0, len(rows)
@@ -220,18 +237,31 @@ class PictureDrift(PageDrift):
         return parts[0]
 
 
+_box = [None, None, None]     # media_box: the mask last looked at (kept, so no other can pass for it), view, box
+
+
 def media_box(mask, screen_wh, min_share=0.01):
-    """The box (full px) around the photo/video area of the media mask, or None."""
+    """The box (full px) around the photo/video area of the media mask, or None. Worked out once per
+    mask: while a video covers the page, every waiting shift asks for it each frame, up to 7 times,
+    2-2.6 ms each (tools/test_media_box.py checks the answers). A new mask is always a new array,
+    never an old one changed."""
     if mask is None:
         return None
+    whole = mask.base if isinstance(mask.base, np.ndarray) else mask
+    view = (mask.shape, mask.ctypes.data, tuple(screen_wh), min_share)
+    if whole is not _box[0] or view != _box[1]:
+        _box[:] = whole, view, _media_box(mask, screen_wh, min_share)
+    return _box[2]
+
+
+def _media_box(mask, screen_wh, min_share):
     m = mask > 0.5
-    if m.mean() < min_share:
+    if np.count_nonzero(m) / m.size < min_share:
         return None
-    ys, xs = np.nonzero(m)
+    ys, xs = np.flatnonzero(m.any(axis=1)), np.flatnonzero(m.any(axis=0))
     W, H = screen_wh
     sy, sx = H / mask.shape[0], W / mask.shape[1]
-    return (xs.min() * sx, ys.min() * sy, (xs.max() + 1) * sx, (ys.max() + 1) * sy)
-
+    return (xs[0] * sx, ys[0] * sy, (xs[-1] + 1) * sx, (ys[-1] + 1) * sy)
 
 PIC_SIZES = (25.0, 80.0)   # picture_bigger: photo/video shifts, arcsec (FINE is 8-40, words clear 60-120)
 SPREAD_SEP = 300       # spread shifts: px between the centres of two that run at once

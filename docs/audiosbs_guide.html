@@ -162,10 +162,11 @@ fifth and four fifths of the strongest shift.</p></div></div>
  <text x="40" y="80" text-anchor="middle" font-size="9">bass</text><text x="82" y="76" text-anchor="middle" font-size="9">tune</text>
  <text x="60" y="114" text-anchor="middle" font-size="10">Separation</text></svg><h3>Separation</h3>
 <p class="point" style="margin-top:0">The bass and the melody are placed in two different spots, and you hold them
-apart. As you level up, the bass moves back toward the melody, so the two get harder to keep separate.</p></div><div>
-<p><b>What changes:</b> the bass note and its overtones get one shift, everything else gets another. One hiss can carry
-two places because the shift is set pitch by pitch. At first the bass sits on the opposite side from the melody; the
-sides swap about every minute.</p>
+apart. As you level up, both move toward the middle, so the two get harder to keep separate.</p></div><div>
+<p><b>What changes:</b> the lowest notes, the bass note and its overtones get one shift, everything else gets another. One
+hiss can carry two places because the shift is set pitch by pitch. The bass sits on the opposite side from the melody: far
+out at first, nearer the middle as you level up. The sides swap about every minute. The two never meet, because there is no
+ghost in the middle: the closest they come is four tenths of the widest distance.</p>
 <p><b>What it trains:</b> building two ghost sounds at once and keeping them apart, by grouping sounds by place as well
 as by pitch. In everyday listening that is hearing a band as separate instruments instead of one block of sound.</p>
 <p><b>Expected outcome:</b> bass, voice and side parts easier to follow separately in busy music.</p></div></div>
@@ -205,6 +206,8 @@ at your limit, the point where you are right about four times in five. Until you
 starting values stand in for your limits.</p>
 <p>Your limit for each mode is the middle value of your newest three tests, so one bad day barely moves it, and
 re-testing never wipes anything. As you improve, a new test moves your limit, and the training follows.</p>
+<p>Separation works differently since version 1.1, so take its test again. A Separation test from an older version counts
+until your first new one; after that only the new ones count.</p>
 
 <h2>7. The tests</h2>
 <div class="point">Ghost mode works from the first minute. Until you take the tests, standard starting values are used:
@@ -229,8 +232,8 @@ as often as you like. In the test itself, each round goes:</p>
 <td>Which clip had the tune, not a jumble?</td><td>Which one you could hum along to. As you get it right, the hiss becomes roomier.</td></tr>
 <tr><td>Place</td><td>The same ghost tune off to one side in both clips. In one it sits further out toward that ear, in the other nearer the middle.</td>
 <td>In which clip was the tune further out to the side?</td><td>Where the tune seems to sit inside your head. As you get it right, the two spots move closer.</td></tr>
-<tr><td>Separation</td><td>A ghost tune with a bass line in both clips. In one, the bass has moved away from the melody; in the other they are together.</td>
-<td>In which clip were the bass and melody split?</td><td>The low notes: with the melody, or somewhere else? As you get it right, the bass moves back toward the melody.</td></tr>
+<tr><td>Separation</td><td>A ghost tune with a bass line in both clips. In one, the bass sits on the other side of your head from the melody; in the other they are together.</td>
+<td>In which clip were the bass and melody split?</td><td>The low notes: with the melody, or somewhere else? As you get it right, both move toward the middle.</td></tr>
 </table>
 <p><b>How it finds your limit.</b> Three right answers in a row make the next round harder; one wrong answer makes it
 easier. This settles where you are right about 79% of the time: your limit. Each test ends after 8 changes of direction
@@ -254,8 +257,9 @@ press on more than 30% of them, the test doesn't count and your gap length stays
 <li><b>How it finds your edge:</b> three breaks in a row that you miss make the next one longer; a break you catch makes
 it shorter. It settles where you catch about one break in five, so gap mode stays mostly seamless. The first test climbs
 from zero in larger steps, then fine steps of 0.03 s. Your edge is the average of the last six turning points.</li>
-<li><b>Later tests</b> start at your saved edge and only go up. Your edge never falls.</li>
-<li>The test ends by itself. Stopping it early saves nothing.</li>
+<li><b>Later tests</b> start at your floor (your saved edge, or more once the gaps have grown past it) and only go up.
+Your edge never falls.</li>
+<li>The test ends by itself, and waits while no music plays. Stopping it early saves nothing.</li>
 <li><b>A gap test that went wrong</b>, for example one where you stopped listening and the breaks climbed, can be removed
 in the <b>Progress</b> tab. Breaks then go back to your best remaining gap test (0.10 s if none), and the slow growth
 starts again from there. "I heard a break" is greyed out except during a gap test.</li>

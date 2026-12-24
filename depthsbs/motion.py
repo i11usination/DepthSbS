@@ -15,6 +15,11 @@ Flow and warp are reorganised for speed with the very same numbers out (every su
 the same terms in the same order; tools/bench_analysis.py compare checks it bit for bit against
 tools/ref/motion_before.py): the differences are laid out so numpy runs over long unbroken rows
 instead of thousands of short ones."""
+import contextlib
+import ctypes
+import glob
+import os
+
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
@@ -23,6 +28,46 @@ BLK = 4          # block size on the quarter-size level (= 16 map pixels)
 LAM = 1.0        # small preference for no movement (plain areas match anywhere)
 CUT = 28.0       # typical block difference (0-255) left after matching above this, and matching
                  # hardly better than no movement: a different scene
+
+
+def _blas():
+    """numpy's own matrix library (already loaded), or None."""
+    try:
+        p = glob.glob(os.path.join(os.path.dirname(np.__file__), "..", "numpy.libs", "libscipy_openblas64_*.dll"))
+        d = ctypes.CDLL(p[0])
+        d.scipy_openblas_get_num_threads64_.restype = ctypes.c_int
+        d.scipy_openblas_set_num_threads64_.restype = None
+        return d, d.scipy_openblas_get_num_threads64_()
+    except Exception:
+        return None
+
+
+_BLAS = [None]
+
+
+def one_thread():
+    """From now on numpy's matrix products run on the calling thread alone. It keeps one helper per
+    processor core, and after each of the small products here (_upsample, 30 a second) the helpers
+    go round in circles waiting for more: 10-19% of a core on a busy computer. The products come
+    out the same (checked for every map size the AI can have). Library not found: nothing changes."""
+    if _BLAS[0] is None:
+        _BLAS[0] = _blas()
+    if _BLAS[0] is not None:
+        _BLAS[0][0].scipy_openblas_set_num_threads64_(1)
+
+
+@contextlib.contextmanager
+def all_threads():
+    """For the sums whose last bit depends on how they are shared out (the sharper map of a still)."""
+    if _BLAS[0] is None:
+        yield
+        return
+    d, n = _BLAS[0]
+    d.scipy_openblas_set_num_threads64_(n)
+    try:
+        yield
+    finally:
+        d.scipy_openblas_set_num_threads64_(1)
 
 
 def gray(rgb):

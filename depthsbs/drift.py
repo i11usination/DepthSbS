@@ -16,14 +16,17 @@ mouse lift only happens where the mouse is.
 - During the dots block only the text of a part drifts, never the plain areas the dots sit in
   (a drifting box would carry its dots and look like a hidden shape). That masking is drawn by
   the shader (renderer.set_drift text_only).
-- Sides (setting `drift_sides`: "I want it as constant as the
-  middle area"): a second PageDrift(sides=True) runs at the same time with the same sizes, fades,
+- Sides (setting `drift_sides`: as constant as in the
+  middle area): a second PageDrift(sides=True) runs at the same time with the same sizes, fades,
   holds and pauses, but only on parts lying wholly more than NEAR_PX from where you work (and never
   the part the middle drift has), so
   side vision keeps meeting depth changes while the middle drift goes on exactly as before.
 - Quick shifts (setting `quick_shifts`) and picture / word shifts (hunt_extra.py) use hunt=True: same parts
   and sizes as FINE, but fast: fade HUNT_FADE s,
   hold HUNT_HOLD, pause HUNT_GAP, so a FINE-sized change keeps jumping around the page.
+- Shared beat (setting `shared_beat`): every shift takes its steps at the same moments, 30 a second,
+  instead of each on its own, so one redraw serves them all. Parts, sizes, starts, ends and random
+  numbers are as without it; a step lands up to 33 ms earlier or later.
 - Locked: no keys, no settings beyond on/off. Changing it = edit the tables below.
 """
 import math
@@ -48,6 +51,16 @@ AVOID_PAD = 24            # HEAVY: parts within this of the point you're on are 
 STEP_S = 1.0 / 30         # depth is redrawn at most 30 times a second while a drift fades
 
 
+def beat_no(now):
+    """Number of the shared beat (30 a second) that `now` falls in."""
+    return math.floor(now * 30.0)
+
+
+def beat(now):
+    """The moment the current shared beat started."""
+    return beat_no(now) / 30.0
+
+
 def _smooth(t):
     """Smootherstep: starts and ends with no jolt (speed and acceleration both 0)."""
     t = min(1.0, max(0.0, t))
@@ -66,6 +79,7 @@ class PageDrift:
         self.next_at = None
         self.shown = 0            # drifts started (log)
         self.fine_count = 0
+        self.shared = False       # shared_beat: steps at the moments all shifts share
 
     def reset(self, now):
         self.cur = None
@@ -128,7 +142,10 @@ class PageDrift:
             c = self.cur = {"rect": rect, "arcsec": arcsec, "px": arcsec / 60.0 / self.arcmin_per_px,
                             "born": now, "hold": self.rng.uniform(*self.hold), "block": block}
             self.shown += 1
-        t = math.floor((now - c["born"]) / STEP_S) * STEP_S     # 30 steps a second: fewer depth redraws
+        if self.shared:
+            t = max(0.0, beat(now) - c["born"])                 # the same 30 moments a second for every shift
+        else:
+            t = math.floor((now - c["born"]) / STEP_S) * STEP_S     # 30 steps a second: fewer depth redraws
         f = self.fade
         a = _smooth(t / f) * _smooth((2 * f + c["hold"] - t) / f)
         return c["rect"], c["px"] * a

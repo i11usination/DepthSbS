@@ -1,9 +1,13 @@
-"""Ghost engine and window checks, silent (nothing is played):
-1. with a reference engine file given (an earlier copy of ghost/engine.py), both give the same output
+"""Ghost engine checks, silent (nothing is played):
+1. with a reference engine file given (an earlier copy of audiosbs/engine.py), both give the same output
    sample for sample on the same input and seed, in every stressor and with gap mode on;
-2. settings reach the engine (plan order, minutes per stressor, reveals, gap on by default, 0.10 s gap).
-Usage: python tools/test_ghost_engine.py [reference_engine.py]"""
+2. the Windows volume and mute act on the finished sound: the real song keeps its loudness against the ghost;
+3. Separation: bass and melody sit on opposite sides, equally far out, at every size;
+4. defaults (gap mode on, 0.10 s gap).
+Saving, damaged files, lost earphones and the tests are in tools/test_audiosbs_safety.py.
+Usage: python tools/test_audiosbs_engine.py [reference_engine.py]"""
 import importlib.util
+import math
 import os
 import sys
 
@@ -48,6 +52,40 @@ if len(sys.argv) > 1:
     y2, _ = run(ref)
     check("same output as the reference engine", y.shape == y2.shape and np.array_equal(y, y2),
           float(np.abs(y - y2).max()) if y.shape == y2.shape else (y.shape, y2.shape))
+
+
+def level_db(y, fs, a, b):
+    return 10 * math.log10(float(np.mean(y[int(a * fs):int(b * fs)] ** 2)) + 1e-20)
+
+
+def steady(slider_db, mute_at=None, fs=48000, secs=20.0):
+    """A steady tone chord through plain ghost at one position of the Windows slider."""
+    e = engine.GhostEngine(fs, seed=7)
+    e.rot_modes, e.reveal_start = [], 5.0
+    t = np.arange(int(fs * secs)) / fs
+    x = sum(0.12 * np.sin(2 * np.pi * f * t) for f in (220, 331, 442, 663, 990))
+    x = np.stack([x, x], axis=1).astype(np.float32)
+    out = []
+    for i in range(0, len(x) - engine.BLOCK + 1, engine.BLOCK):
+        off = mute_at is not None and i / fs >= mute_at
+        e.win_gain = 0.0 if off else 10 ** (slider_db / 20)
+        out.append(e.process(x[i:i + engine.BLOCK]))
+    return np.concatenate(out)
+
+
+full, low = steady(0.0), steady(-24.0)
+gap = [level_db(y, 48000, 2, 4.5) - level_db(y, 48000, 8, 19) for y in (full, low)]
+check("real song against ghost: the same at a low Windows volume", abs(gap[0] - gap[1]) < 0.1, "%.2f and %.2f dB" % tuple(gap))
+check("the slider lowers the sound by its own amount", abs(level_db(full, 48000, 8, 19) - level_db(low, 48000, 8, 19) - 24) < 0.1)
+check("mute is silent at once, also during the real song", level_db(steady(0.0, mute_at=2.0), 48000, 2.5, 4.5) < -150)
+
+e = engine.GhostEngine(48000, seed=7)
+e.rot_modes, e.rot_len = ["sep"], 1e9
+for size in (engine.SEP_MAX, 0.7 * math.pi, engine.SEP_MIN):
+    e.sep_d, e.state, e.mode = size, "ghost", "sep"
+    a, b = e._targets()[1:3]
+    check("Separation %.2f pi: opposite sides, equally far out" % (size / math.pi), abs(a + b) < 1e-9 and abs(abs(a - b) - size) < 1e-9)
+
 d = paths.DEFAULTS
 check("defaults: gap mode on, no vocal centre setting, step-back button off",
       d["gap"] is True and "centre" not in d and d["gap_step_back"] is False)

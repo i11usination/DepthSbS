@@ -10,6 +10,21 @@ import numpy as np
 
 from .config import Settings
 
+try:
+    import _winapi
+except ImportError:
+    _winapi = None
+
+
+def has_data(conn):
+    """conn.poll() without its slow part (~0.15 ms a call on Windows, and it hands Python's lock over
+    several times, so on a busy computer a call takes 1-3 ms; made 50-100 times a second here): only
+    looks whether bytes are waiting. A closed pipe raises OSError, as poll() + recv() did."""
+    h = getattr(conn, "_handle", None)
+    if h is None or _winapi is None or not hasattr(conn, "_got_empty_message"):
+        return conn.poll()
+    return bool(conn._got_empty_message or _winapi.PeekNamedPipe(h)[0] != 0)
+
 
 def _apply(settings, d):
     for f in fields(Settings):
@@ -18,7 +33,7 @@ def _apply(settings, d):
 
 
 def _drain_settings(conn, settings):
-    while conn.poll():
+    while has_data(conn):
         msg = conn.recv()
         if msg == "stop":
             return False
